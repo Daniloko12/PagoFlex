@@ -111,7 +111,7 @@ class CompromisoViewModel : ViewModel() {
             rut.isBlank() -> "El RUT de la persona es obligatorio"
             !validarRut(rut) -> "El RUT no es válido: revisa el dígito verificador"
             personaExistente != null && personaExistente.rol != Rol.USUARIO_FINAL ->
-                "Ese RUT pertenece a un administrador de PagoFlex"
+                "Ese RUT pertenece a una cuenta interna de PagoFlex, no a un cliente"
             else -> null
         }
         val necesitaDatos = errorRut == null && personaExistente == null

@@ -25,6 +25,7 @@ import com.example.pagoflex.data.remoto.SolicitudCodigo
 import com.example.pagoflex.data.remoto.UsuariosApi
 import com.example.pagoflex.data.remoto.VerificacionCodigo
 import com.example.pagoflex.data.remoto.cargarDatosDelServidor
+import com.example.pagoflex.data.remoto.descargarArchivo
 import com.example.pagoflex.data.remoto.mensajeDeError
 import com.example.pagoflex.model.Anulacion
 import com.example.pagoflex.model.BaseDatos
@@ -44,11 +45,11 @@ import com.example.pagoflex.model.UsuarioReconocimiento
 import com.example.pagoflex.model.baseDatosVacia
 import com.example.pagoflex.model.compromisosQueCoinciden
 import com.example.pagoflex.model.usuarioPorId
+import java.time.LocalDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.time.LocalDateTime
 
 enum class EstadoCarga { CARGANDO, LISTA, FALLIDA }
 
@@ -271,7 +272,7 @@ class PagoFlexRepositorio(
     }
 
     suspend fun boletaDe(idCompromiso: Int): ByteArray? = try {
-        compromisosApi.boleta(idCompromiso).imagen
+        descargarArchivo(compromisosApi.boleta(idCompromiso).url)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

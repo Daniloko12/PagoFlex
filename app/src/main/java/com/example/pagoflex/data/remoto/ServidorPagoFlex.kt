@@ -40,6 +40,7 @@ object ServidorPagoFlex {
         val compromisos: CompromisosApi = retrofit.create(CompromisosApi::class.java)
         val pagos: PagosApi = retrofit.create(PagosApi::class.java)
         val movimientos: MovimientosApi = retrofit.create(MovimientosApi::class.java)
+        val archivos: ArchivosApi = retrofit.create(ArchivosApi::class.java)
     }
 
     @Volatile
@@ -59,4 +60,6 @@ object ServidorPagoFlex {
     val pagos: PagosApi get() = apis.pagos
 
     val movimientos: MovimientosApi get() = apis.movimientos
+
+    val archivos: ArchivosApi get() = apis.archivos
 }

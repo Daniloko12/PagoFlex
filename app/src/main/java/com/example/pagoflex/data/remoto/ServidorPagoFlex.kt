@@ -12,7 +12,15 @@ import java.time.LocalDateTime
 import java.time.YearMonth
 import java.util.concurrent.TimeUnit
 
-object ServidorPagoFlex {
+interface ConexionServidor {
+    val usuarios: UsuariosApi
+    val compromisos: CompromisosApi
+    val pagos: PagosApi
+    val movimientos: MovimientosApi
+    fun configurar(direccion: String)
+}
+
+object ServidorPagoFlex : ConexionServidor {
     val gson: Gson = GsonBuilder()
         .registerTypeAdapter(LocalDate::class.java, AdaptadorTexto { LocalDate.parse(it) })
         .registerTypeAdapter(LocalDateTime::class.java, AdaptadorTexto { LocalDateTime.parse(it) })
@@ -48,18 +56,18 @@ object ServidorPagoFlex {
 
     val url: String get() = apis.url
 
-    fun configurar(direccion: String) {
+    override fun configurar(direccion: String) {
         val limpia = normalizarServidor(direccion)
         if (limpia != apis.url) apis = Apis(limpia)
     }
 
-    val usuarios: UsuariosApi get() = apis.usuarios
+    override val usuarios: UsuariosApi get() = apis.usuarios
 
-    val compromisos: CompromisosApi get() = apis.compromisos
+    override val compromisos: CompromisosApi get() = apis.compromisos
 
-    val pagos: PagosApi get() = apis.pagos
+    override val pagos: PagosApi get() = apis.pagos
 
-    val movimientos: MovimientosApi get() = apis.movimientos
+    override val movimientos: MovimientosApi get() = apis.movimientos
 
     val archivos: ArchivosApi get() = apis.archivos
 }

@@ -112,14 +112,17 @@ En Android Studio también se puede hacer clic derecho en la carpeta `test` → 
 
 ## APK firmado y llave
 
-- La configuración de firma está en `app/build.gradle.kts` (`signingConfigs`). Lee los datos de la llave desde `firma/firma.properties`, que no se sube al repositorio:
+| Archivo | Ubicación |
+|---|---|
+| Llave de firma | `firma/pagoflex.jks` (alias `pagoflex`) |
+| Datos de la llave | `firma/firma.properties` |
+| Configuración de firma | `app/build.gradle.kts`, bloque `signingConfigs` y `buildTypes.release` |
+| APK firmado | `apk/PagoFlex.apk` |
 
-```properties
-almacen=firma/pagoflex.jks
-alias=<alias de la llave>
-claveAlmacen=<contraseña del almacén>
-claveLlave=<contraseña de la llave>
+La llave es solo para este proyecto académico y no se usa en ninguna tienda. Para volver a generar el APK firmado:
+
+```bash
+./gradlew assembleRelease
 ```
 
-- El APK firmado se genera con Build → Generate Signed App Bundle or APK → APK → release, y queda en `app/release/app-release.apk`.
-- El APK firmado y el archivo `.jks` se entregan en el Archivo 4 de la Evaluación Final Transversal (carpeta `firma/`). No se publican en GitHub para no exponer la llave.
+El APK queda en `app/build/outputs/apk/release/app-release.apk`. También se puede generar desde Android Studio con Build → Generate Signed App Bundle or APK → APK, eligiendo `firma/pagoflex.jks`.

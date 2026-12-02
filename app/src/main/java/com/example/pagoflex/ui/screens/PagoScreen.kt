@@ -31,8 +31,11 @@ import com.example.pagoflex.model.SolicitudPago
 import com.example.pagoflex.model.Tarjeta
 import com.example.pagoflex.model.compromisoPorId
 import com.example.pagoflex.model.empresaPorId
+import com.example.pagoflex.model.esEnCuotas
+import com.example.pagoflex.model.etiquetaMonto
 import com.example.pagoflex.model.formatoPesos
 import com.example.pagoflex.model.formatoVencimiento
+import com.example.pagoflex.model.montoTotalCompromiso
 import com.example.pagoflex.model.tarjetasGuardadas
 import com.example.pagoflex.model.textoTarjeta
 import com.example.pagoflex.model.totalAPagar
@@ -133,7 +136,10 @@ fun PagoContent(
                 titulo = "Confirma tu pago",
                 subtitulo = "${empresa?.nombreFantasia ?: ""}\n${conceptoConCuota(compromiso)}"
             ) {
-                FilaDato("Monto", formatoPesos(compromiso.monto))
+                FilaDato(etiquetaMonto(compromiso), formatoPesos(compromiso.monto))
+                if (esEnCuotas(compromiso.totalCuotas)) {
+                    FilaDato("Total del compromiso", "${formatoPesos(montoTotalCompromiso(compromiso))} en ${compromiso.totalCuotas} cuotas")
+                }
                 if (compromiso.estado == EstadoCompromiso.VENCIDO) {
                     FilaDato("Recargo por atraso", formatoPesos(compromiso.recargoAplicado))
                 }

@@ -31,7 +31,9 @@ import com.example.pagoflex.model.Compromiso
 import com.example.pagoflex.model.EditarCompromisoUiState
 import com.example.pagoflex.model.EstadoCompromiso
 import com.example.pagoflex.model.compromisoPorId
+import com.example.pagoflex.model.detalleMonto
 import com.example.pagoflex.model.empresaPorId
+import com.example.pagoflex.model.etiquetaMonto
 import com.example.pagoflex.model.formatoFecha
 import com.example.pagoflex.model.formatoPesos
 import com.example.pagoflex.model.nombreCompleto
@@ -39,6 +41,7 @@ import com.example.pagoflex.model.usuarioPorId
 import com.example.pagoflex.ui.components.BarraSuperior
 import com.example.pagoflex.ui.components.BotonPrincipal
 import com.example.pagoflex.ui.components.BotonSecundario
+import com.example.pagoflex.ui.components.CampoFecha
 import com.example.pagoflex.ui.components.CampoTexto
 import com.example.pagoflex.ui.components.FilaDato
 import com.example.pagoflex.ui.components.MensajeAnimado
@@ -47,8 +50,8 @@ import com.example.pagoflex.ui.components.TarjetaSeccion
 import com.example.pagoflex.ui.theme.Dimens
 import com.example.pagoflex.ui.theme.PagoFlexTheme
 import com.example.pagoflex.viewmodel.CompromisoViewModel
-import kotlinx.coroutines.launch
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 
 @Composable
 fun EditarCompromisoScreen(
@@ -99,7 +102,7 @@ fun EditarCompromisoContent(
 ) {
     val persona = datos.usuarioPorId(compromiso.idUsuarioFinal)
     val empresa = datos.empresaPorId(compromiso.idEmpresa)
-    val montoEscrito = uiState.monto.toIntOrNull()
+    val totalCuotasEscrito = uiState.totalCuotas.toIntOrNull()
 
     Scaffold(
         topBar = {
@@ -143,22 +146,12 @@ fun EditarCompromisoContent(
                     icono = R.drawable.ic_editar,
                     error = uiState.errorConcepto
                 )
-                CampoTexto(
-                    valor = uiState.monto,
-                    onValorCambia = onMontoCambia,
-                    etiqueta = "Monto en pesos *",
-                    icono = R.drawable.ic_dinero,
-                    error = uiState.errorMonto,
-                    ayuda = montoEscrito?.let { formatoPesos(it) } ?: "Solo números, sin puntos",
-                    tipoTeclado = KeyboardType.Number
-                )
-                CampoTexto(
+                CampoFecha(
                     valor = uiState.fechaVencimiento,
                     onValorCambia = onFechaVencimientoCambia,
-                    etiqueta = "Vencimiento (DD-MM-AAAA) *",
-                    icono = R.drawable.ic_calendario,
+                    etiqueta = "Vencimiento *",
                     error = uiState.errorFechaVencimiento,
-                    ayuda = "Hoy es ${formatoFecha(datos.fechaHoy)}"
+                    ayuda = "Toca para elegir en el calendario. Hoy es ${formatoFecha(datos.fechaHoy)}"
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
                     CampoTexto(
@@ -181,6 +174,16 @@ fun EditarCompromisoContent(
                     )
                 }
                 uiState.errorCuota?.let { TarjetaMensaje(texto = it, error = true) }
+                CampoTexto(
+                    valor = uiState.monto,
+                    onValorCambia = onMontoCambia,
+                    etiqueta = "${etiquetaMonto(totalCuotasEscrito)} en pesos *",
+                    icono = R.drawable.ic_dinero,
+                    error = uiState.errorMonto,
+                    ayuda = detalleMonto(uiState.monto.toIntOrNull(), totalCuotasEscrito)
+                        ?: "Solo números, sin puntos. Si hay cuotas, escribe el valor de una cuota",
+                    tipoTeclado = KeyboardType.Number
+                )
             }
 
             uiState.errorDuplicado?.let { TarjetaMensaje(texto = it, error = true) }

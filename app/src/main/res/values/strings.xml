@@ -11,7 +11,7 @@
     <string name="campo_clave">Contraseña</string>
     <string name="ayuda_clave">Distingue mayúsculas de minúsculas</string>
     <string name="btn_ingresar">Ingresar</string>
-    <string name="btn_recuperar_clave">Recuperar contraseña</string>
+    <string name="btn_recuperar_clave">¿Olvidaste tu contraseña? Recupérala aquí</string>
     <string name="titulo_recuperar_clave">Recuperar contraseña</string>
     <string name="texto_sin_cuenta">¿No tienes cuenta?</string>
     <string name="btn_crear_cuenta">Crear cuenta</string>
@@ -43,7 +43,6 @@
     <string name="titulo_recomendar">Recomendar una organización</string>
     <string name="titulo_reportes">Reportes de problemas</string>
     <string name="titulo_movimientos">Historial de movimientos</string>
-    <string name="titulo_agregar_pago">Agregar cuenta por pagar</string>
     <string name="titulo_detalle_reporte">Atender reporte</string>
     <string name="titulo_recomendaciones">Recomendaciones</string>
     <string name="titulo_detalle_recomendacion">Recomendación</string>

@@ -14,16 +14,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -54,8 +57,6 @@ import com.example.pagoflex.model.BaseDatos
 import com.example.pagoflex.model.Credenciales
 import com.example.pagoflex.model.IngresoUiState
 import com.example.pagoflex.model.SERVIDOR_EMULADOR
-import com.example.pagoflex.model.Usuario
-import com.example.pagoflex.model.cuentasQueEmpiezanCon
 import com.example.pagoflex.ui.components.BotonPrincipal
 import com.example.pagoflex.ui.components.CampoContrasena
 import com.example.pagoflex.ui.components.CampoTexto
@@ -85,7 +86,6 @@ fun IngresoScreen(
 
     IngresoContent(
         uiState = uiState,
-        sugerencias = datos.cuentasQueEmpiezanCon(uiState.correo),
         onCorreoCambia = viewModel::onCorreoIngresoCambia,
         onClaveCambia = viewModel::onClaveIngresoCambia,
         onIngresar = {
@@ -107,7 +107,6 @@ fun IngresoScreen(
 @Composable
 fun IngresoContent(
     uiState: IngresoUiState,
-    sugerencias: List<Usuario> = emptyList(),
     onCorreoCambia: (String) -> Unit,
     onClaveCambia: (String) -> Unit,
     onIngresar: () -> Unit,
@@ -209,7 +208,6 @@ fun IngresoContent(
                                 ayuda = stringResource(R.string.ayuda_correo),
                                 tipoTeclado = KeyboardType.Email
                             )
-                            SugerenciasCorreo(sugerencias = sugerencias, onElegir = onCorreoCambia)
                             CampoContrasena(
                                 valor = uiState.clave,
                                 onValorCambia = onClaveCambia,
@@ -219,20 +217,25 @@ fun IngresoContent(
                             )
                         }
                     }
-                    TextButton(
+                    MensajeAnimado(texto = uiState.errorIngreso)
+
+                    OutlinedButton(
                         onClick = onRecuperarClave,
-                        modifier = Modifier
-                            .align(Alignment.End)
-                            .offset(y = (-8).dp)
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_candado),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(Dimens.espacioChico))
                         Text(
                             text = stringResource(R.string.btn_recuperar_clave),
-                            color = MaterialTheme.colorScheme.error,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
-
-                    MensajeAnimado(texto = uiState.errorIngreso)
 
                     BotonPrincipal(
                         texto = stringResource(R.string.btn_ingresar),
@@ -365,7 +368,6 @@ private fun IngresoPreview() {
     PagoFlexTheme {
         IngresoContent(
             uiState = IngresoUiState(),
-            sugerencias = BaseDatos().cuentasQueEmpiezanCon("c"),
             onCorreoCambia = {}, onClaveCambia = {},
             onIngresar = {}
         )

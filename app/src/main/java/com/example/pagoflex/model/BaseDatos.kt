@@ -51,14 +51,6 @@ fun BaseDatos.reconocimientoPorId(id: Int): Reconocimiento? = reconocimientos.fi
 
 fun BaseDatos.usuariosDelRol(rol: Rol): List<Usuario> = usuarios.filter { it.rol == rol && it.activo }
 
-fun BaseDatos.cuentasQueEmpiezanCon(texto: String, maximo: Int = 4): List<Usuario> {
-    val buscado = texto.trim()
-    if (buscado.isEmpty()) return emptyList()
-    return usuarios.filter {
-        it.activo && it.correo.startsWith(buscado, ignoreCase = true) && !it.correo.equals(buscado, ignoreCase = true)
-    }.take(maximo)
-}
-
 fun BaseDatos.usuarioPorRut(rut: String): Usuario? {
     val buscado = normalizarRut(rut)
     return usuarios.find { normalizarRut(it.rut) == buscado }
@@ -353,7 +345,7 @@ fun BaseDatos.motivoParaNoReportar(idCompromiso: Int): String? {
 fun BaseDatos.motivoParaNoTomar(idReporte: Int, admin: Usuario?): String? {
     val reporte = reportePorId(idReporte) ?: return "No encontramos el reporte"
     return when {
-        admin == null || admin.rol != Rol.ADMINISTRADOR -> "Inicia sesión como administrador"
+        !puede(admin, Accion.GESTIONAR_REPORTES) -> "Inicia sesión como administrador o soporte"
         reporte.estado != EstadoReporte.ABIERTO -> "Este reporte ya está ${reporte.estado.etiqueta.lowercase()}"
         else -> null
     }
@@ -362,10 +354,10 @@ fun BaseDatos.motivoParaNoTomar(idReporte: Int, admin: Usuario?): String? {
 fun BaseDatos.motivoParaNoResolver(idReporte: Int, admin: Usuario?, respuesta: String): String? {
     val reporte = reportePorId(idReporte) ?: return "No encontramos el reporte"
     return when {
-        admin == null || admin.rol != Rol.ADMINISTRADOR -> "Inicia sesión como administrador"
+        admin == null || !puede(admin, Accion.GESTIONAR_REPORTES) -> "Inicia sesión como administrador o soporte"
         reporte.estado == EstadoReporte.ABIERTO -> "Primero debes tomar el reporte"
         reporte.estado == EstadoReporte.RESUELTO -> "Este reporte ya está resuelto"
-        reporte.idAdministrador != admin.idUsuario -> "Solo el administrador responsable puede resolverlo"
+        reporte.idAdministrador != admin.idUsuario -> "Solo quien tomó el reporte puede resolverlo"
         respuesta.isBlank() -> "Escribe la respuesta para el usuario antes de resolver"
         respuesta.length > 500 -> "Máximo 500 caracteres"
         else -> null
@@ -391,7 +383,7 @@ fun BaseDatos.motivoParaNoCambiarEstado(idRecomendacion: Int, nuevo: EstadoRecom
 fun BaseDatos.motivoParaNoAnular(admin: Usuario?, idCompromiso: Int, motivo: MotivoAnulacion, comentario: String?): String? {
     val compromiso = compromisoPorId(idCompromiso) ?: return "No encontramos el compromiso"
     return when {
-        admin == null || admin.rol != Rol.ADMINISTRADOR -> "Solo un administrador puede anular compromisos"
+        !puede(admin, Accion.ANULAR_COMPROMISO) -> "Solo un administrador puede anular compromisos"
         compromiso.estado == EstadoCompromiso.PAGADO -> "Un compromiso pagado no se puede anular"
         compromiso.estado == EstadoCompromiso.ANULADO -> "Este compromiso ya está anulado"
         motivo == MotivoAnulacion.OTRO && comentario.isNullOrBlank() ->

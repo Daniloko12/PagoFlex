@@ -37,9 +37,12 @@ import com.example.pagoflex.model.anulacionDe
 import com.example.pagoflex.model.compromisoPorId
 import com.example.pagoflex.model.diasAtraso
 import com.example.pagoflex.model.empresaPorId
+import com.example.pagoflex.model.esEnCuotas
+import com.example.pagoflex.model.etiquetaMonto
 import com.example.pagoflex.model.formatoFecha
 import com.example.pagoflex.model.formatoFechaHora
 import com.example.pagoflex.model.formatoPesos
+import com.example.pagoflex.model.montoTotalCompromiso
 import com.example.pagoflex.model.motivoParaNoEditar
 import com.example.pagoflex.model.movimientosDelCompromiso
 import com.example.pagoflex.model.nombreCompleto
@@ -72,17 +75,20 @@ fun DetalleCompromisoEmpresaScreen(
     onVerCliente: (Int) -> Unit = {},
     fotoBoleta: ByteArray? = null,
     onEscribirCliente: () -> Unit = {},
+    puedeEditar: Boolean = true,
+    puedeAnular: Boolean = true,
+    puedeVerCliente: Boolean = true,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     val persona = datos.usuarioPorId(compromiso.idUsuarioFinal)
     val empresa = datos.empresaPorId(compromiso.idEmpresa)
     val registradoPor = datos.usuarioPorId(compromiso.idAdminRegistro)
-    val sePuedeEditar = datos.motivoParaNoEditar(compromiso.idCompromiso) == null
+    val sePuedeEditar = puedeEditar && datos.motivoParaNoEditar(compromiso.idCompromiso) == null
     val pago = datos.pagoDe(compromiso.idCompromiso)
     val anulacion = datos.anulacionDe(compromiso.idCompromiso)
     val reporte = datos.reporteActivoDe(compromiso.idCompromiso)
-    val sePuedeAnular = compromiso.estado == EstadoCompromiso.PENDIENTE ||
-        compromiso.estado == EstadoCompromiso.VENCIDO || compromiso.estado == EstadoCompromiso.EN_REVISION
+    val sePuedeAnular = puedeAnular && (compromiso.estado == EstadoCompromiso.PENDIENTE ||
+        compromiso.estado == EstadoCompromiso.VENCIDO || compromiso.estado == EstadoCompromiso.EN_REVISION)
 
     var motivo by rememberSaveable { mutableStateOf<MotivoAnulacion?>(null) }
     var comentario by rememberSaveable { mutableStateOf("") }
@@ -134,7 +140,10 @@ fun DetalleCompromisoEmpresaScreen(
                 EtiquetaInteres(texto = compromiso.estado.etiqueta, color = colorEstado(compromiso.estado))
                 FilaDato("Empresa", empresa?.nombreFantasia ?: "")
                 FilaDato("Vencimiento", formatoFecha(compromiso.fechaVencimiento))
-                FilaDato("Monto", formatoPesos(compromiso.monto))
+                FilaDato(etiquetaMonto(compromiso), formatoPesos(compromiso.monto))
+                if (esEnCuotas(compromiso.totalCuotas)) {
+                    FilaDato("Total del compromiso", "${formatoPesos(montoTotalCompromiso(compromiso))} en ${compromiso.totalCuotas} cuotas")
+                }
                 if (compromiso.estado == EstadoCompromiso.VENCIDO) {
                     FilaDato("Días de atraso", textoDias(diasAtraso(compromiso, datos.fechaHoy)))
                     FilaDato("Total con recargo", formatoPesos(totalAPagar(compromiso)), destacado = true)
@@ -169,11 +178,13 @@ fun DetalleCompromisoEmpresaScreen(
                     FilaDato("Correo", persona.correo)
                     persona.telefono?.let { FilaDato("Teléfono", it) }
                     Row(horizontalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
-                        BotonSecundario(
-                            texto = "Ver cliente",
-                            onClick = { onVerCliente(persona.idUsuario) },
-                            modifier = Modifier.weight(1f)
-                        )
+                        if (puedeVerCliente) {
+                            BotonSecundario(
+                                texto = "Ver cliente",
+                                onClick = { onVerCliente(persona.idUsuario) },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                         BotonSecundario(
                             texto = "Escribir correo",
                             onClick = onEscribirCliente,

@@ -35,6 +35,8 @@ import com.example.pagoflex.model.nombreCompleto
 import com.example.pagoflex.model.pagoPorComprobante
 import com.example.pagoflex.model.primerNombre
 import com.example.pagoflex.model.puede
+import com.example.pagoflex.model.puedeVerCompromiso
+import com.example.pagoflex.model.puedeVerCompromisosDeEmpresas
 import com.example.pagoflex.model.recomendacionPorId
 import com.example.pagoflex.model.recomendacionesDe
 import com.example.pagoflex.model.reporteActivoDe
@@ -42,8 +44,8 @@ import com.example.pagoflex.model.reportePorId
 import com.example.pagoflex.model.textoTarjeta
 import com.example.pagoflex.model.usuarioDeReporte
 import com.example.pagoflex.model.usuarioPorId
+import com.example.pagoflex.model.vistaPara
 import com.example.pagoflex.notificaciones.ProgramadorRecordatorios
-import com.example.pagoflex.ui.screens.AgregarPagoScreen
 import com.example.pagoflex.ui.screens.AgregarTarjetaScreen
 import com.example.pagoflex.ui.screens.AvanceScreen
 import com.example.pagoflex.ui.screens.AvisosScreen
@@ -80,6 +82,7 @@ import com.example.pagoflex.ui.screens.ReportesScreen
 import com.example.pagoflex.ui.screens.TarjetasScreen
 import com.example.pagoflex.ui.screens.detalleSesion
 import com.example.pagoflex.ui.screens.nombreCorto
+import com.example.pagoflex.viewmodel.IndicadoresViewModel
 import com.example.pagoflex.viewmodel.PagoFlexViewModel
 import kotlinx.coroutines.launch
 
@@ -297,6 +300,8 @@ fun AppNavegacion(
 
         composable(Ruta.Inicio.ruta) {
             val usuario = usuarioActual ?: return@composable
+            val indicadoresViewModel: IndicadoresViewModel = viewModel()
+            val indicadores by indicadoresViewModel.estado.collectAsStateWithLifecycle()
             InicioScreen(
                 datos = datos,
                 usuario = usuario,
@@ -304,7 +309,8 @@ fun AppNavegacion(
                 ultimaActualizacion = ultimaActualizacion,
                 onVerCompromiso = { id -> navController.navigate(Ruta.DetalleCompromiso.crear(id)) },
                 onVerAvance = { irAPrincipal(Ruta.Avance.ruta) },
-                onAgregarPago = { navController.navigate(Ruta.AgregarPago.ruta) },
+                indicadores = indicadores,
+                onReintentarIndicadores = indicadoresViewModel::cargar,
                 menu = menuEn(Ruta.Inicio),
                 snackbarHostState = snackbarHostState
             )
@@ -335,29 +341,6 @@ fun AppNavegacion(
                         escribirCorreo(correoParaEmpresa(empresa, compromiso, usuario))
                     }
                 },
-                snackbarHostState = snackbarHostState
-            )
-        }
-
-        composable(Ruta.AgregarPago.ruta) {
-            val usuario = usuarioActual ?: return@composable
-            if (!puede(usuario, Accion.AGREGAR_MIS_COMPROMISOS)) return@composable
-            AgregarPagoScreen(
-                datos = datos,
-                usuario = usuario,
-                onAgregar = { nuevo, fotoBoleta ->
-                    scope.launch {
-                        pagoFlexViewModel.registrarMiCompromiso(nuevo, fotoBoleta)
-                            .onSuccess { compromiso ->
-                                navController.navigate(Ruta.DetalleCompromiso.crear(compromiso.idCompromiso)) {
-                                    popUpTo(Ruta.AgregarPago.ruta) { inclusive = true }
-                                }
-                                avisar("Listo: agregamos \"${compromiso.concepto}\" a tus pagos.")
-                            }
-                            .onFailure { avisar(it.message ?: "No pudimos agregar el pago. Inténtalo de nuevo.") }
-                    }
-                },
-                onVolver = { navController.navigateUp() },
                 snackbarHostState = snackbarHostState
             )
         }
@@ -568,14 +551,15 @@ fun AppNavegacion(
         }
 
         composable(Ruta.CompromisosEmpresa.ruta) {
-            if (!puede(usuarioActual, Accion.VER_TODOS_LOS_COMPROMISOS)) return@composable
+            if (!puedeVerCompromisosDeEmpresas(usuarioActual)) return@composable
             CompromisosEmpresaScreen(
-                datos = datos,
-                encontrados = compromisosEncontrados,
+                datos = datos.vistaPara(usuarioActual),
+                encontrados = compromisosEncontrados.filter { puedeVerCompromiso(usuarioActual, it) },
                 busqueda = busqueda,
                 onBuscar = pagoFlexViewModel::buscarCompromisos,
                 onVerCompromiso = { id -> navController.navigate(Ruta.DetalleCompromisoEmpresa.crear(id)) },
                 onRegistrar = { navController.navigate(Ruta.RegistrarCompromiso.crear()) },
+                puedeRegistrar = puede(usuarioActual, Accion.CREAR_COMPROMISO),
                 menu = menuEn(Ruta.CompromisosEmpresa),
                 snackbarHostState = snackbarHostState
             )
@@ -586,11 +570,15 @@ fun AppNavegacion(
             arguments = listOf(navArgument("idCompromiso") { type = NavType.IntType })
         ) { entrada ->
             val idCompromiso = entrada.arguments?.getInt("idCompromiso") ?: 0
-            if (!puede(usuarioActual, Accion.VER_TODOS_LOS_COMPROMISOS)) return@composable
-            val compromiso = datos.compromisoPorId(idCompromiso) ?: return@composable
+            if (!puedeVerCompromisosDeEmpresas(usuarioActual)) return@composable
+            val compromiso = datos.compromisoPorId(idCompromiso)
+                ?.takeIf { puedeVerCompromiso(usuarioActual, it) } ?: return@composable
             DetalleCompromisoEmpresaScreen(
-                datos = datos,
+                datos = datos.vistaPara(usuarioActual),
                 compromiso = compromiso,
+                puedeEditar = puede(usuarioActual, Accion.EDITAR_COMPROMISO),
+                puedeAnular = puede(usuarioActual, Accion.ANULAR_COMPROMISO),
+                puedeVerCliente = puede(usuarioActual, Accion.GESTIONAR_CLIENTES),
                 onAnular = { motivo, comentario ->
                     val tieneReporte = datos.reporteActivoDe(idCompromiso) != null
                     val persona = datos.usuarioPorId(compromiso.idUsuarioFinal)?.let { nombreCompleto(it) } ?: "la persona"
@@ -627,11 +615,11 @@ fun AppNavegacion(
         ) { entrada ->
             if (!puede(usuarioActual, Accion.CREAR_COMPROMISO)) return@composable
             RegistrarCompromisoScreen(
-                datos = datos,
+                datos = datos.vistaPara(usuarioActual),
                 rutInicial = entrada.arguments?.getString("rut"),
-                onRegistroExitoso = { nuevo ->
+                onRegistroExitoso = { nuevo, fotoBoleta ->
                     scope.launch {
-                        pagoFlexViewModel.registrarCompromiso(nuevo)
+                        pagoFlexViewModel.registrarCompromiso(nuevo, fotoBoleta)
                             .onSuccess { compromiso ->
                                 val persona = pagoFlexViewModel.datos.value.usuarioPorId(compromiso.idUsuarioFinal)
                                 navController.navigateUp()
@@ -672,9 +660,9 @@ fun AppNavegacion(
         }
 
         composable(Ruta.Cobranza.ruta) {
-            if (usuarioActual?.rol != Rol.ADMINISTRADOR) return@composable
+            if (usuarioActual?.rol != Rol.ADMINISTRADOR && usuarioActual?.rol != Rol.EMPRESA) return@composable
             CobranzaScreen(
-                datos = datos,
+                datos = datos.vistaPara(usuarioActual),
                 onVerCompromiso = { id -> navController.navigate(Ruta.DetalleCompromisoEmpresa.crear(id)) },
                 menu = menuEn(Ruta.Cobranza),
                 snackbarHostState = snackbarHostState
@@ -776,7 +764,7 @@ fun AppNavegacion(
         }
 
         composable(Ruta.Reportes.ruta) {
-            if (usuarioActual?.rol != Rol.ADMINISTRADOR) return@composable
+            if (!puede(usuarioActual, Accion.GESTIONAR_REPORTES)) return@composable
             ReportesScreen(
                 datos = datos,
                 onVerReporte = { id -> navController.navigate(Ruta.DetalleReporte.crear(id)) },
@@ -790,7 +778,7 @@ fun AppNavegacion(
             arguments = listOf(navArgument("idReporte") { type = NavType.IntType })
         ) { entrada ->
             val idReporte = entrada.arguments?.getInt("idReporte") ?: 0
-            val admin = usuarioActual?.takeIf { it.rol == Rol.ADMINISTRADOR } ?: return@composable
+            val admin = usuarioActual?.takeIf { puede(it, Accion.GESTIONAR_REPORTES) } ?: return@composable
             val reporte = datos.reportePorId(idReporte) ?: return@composable
             val persona = datos.usuarioDeReporte(reporte)?.let { nombreCorto(it) } ?: "la persona"
             DetalleReporteScreen(
@@ -820,7 +808,7 @@ fun AppNavegacion(
         }
 
         composable(Ruta.Recomendaciones.ruta) {
-            if (usuarioActual?.rol != Rol.ADMINISTRADOR) return@composable
+            if (!puede(usuarioActual, Accion.GESTIONAR_RECOMENDACIONES)) return@composable
             RecomendacionesScreen(
                 datos = datos,
                 onVerRecomendacion = { id -> navController.navigate(Ruta.DetalleRecomendacion.crear(id)) },
@@ -834,7 +822,7 @@ fun AppNavegacion(
             arguments = listOf(navArgument("idRecomendacion") { type = NavType.IntType })
         ) { entrada ->
             val idRecomendacion = entrada.arguments?.getInt("idRecomendacion") ?: 0
-            if (usuarioActual?.rol != Rol.ADMINISTRADOR) return@composable
+            if (!puede(usuarioActual, Accion.GESTIONAR_RECOMENDACIONES)) return@composable
             val recomendacion = datos.recomendacionPorId(idRecomendacion) ?: return@composable
             val quien = datos.usuarioPorId(recomendacion.idUsuarioFinal)?.let { nombreCorto(it) } ?: "Quien la recomendó"
             DetalleRecomendacionScreen(
@@ -877,6 +865,8 @@ fun AppNavegacion(
 fun rutaInicialDe(rol: Rol): Ruta = when (rol) {
     Rol.USUARIO_FINAL -> Ruta.Inicio
     Rol.ADMINISTRADOR -> Ruta.Panel
+    Rol.EMPRESA -> Ruta.CompromisosEmpresa
+    Rol.SOPORTE -> Ruta.Reportes
 }
 
 private fun opcionesMenu(rol: Rol): List<OpcionMenu> = when (rol) {
@@ -896,6 +886,17 @@ private fun opcionesMenu(rol: Rol): List<OpcionMenu> = when (rol) {
         OpcionMenu(Ruta.Reportes.ruta, R.string.menu_reportes, R.drawable.ic_reporte),
         OpcionMenu(Ruta.Recomendaciones.ruta, R.string.menu_recomendaciones, R.drawable.ic_recomendar),
         OpcionMenu(Ruta.Movimientos.ruta, R.string.menu_movimientos, R.drawable.ic_historial),
+        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona)
+    )
+    Rol.EMPRESA -> listOf(
+        OpcionMenu(Ruta.CompromisosEmpresa.ruta, R.string.menu_compromisos, R.drawable.ic_lista),
+        OpcionMenu(Ruta.Cobranza.ruta, R.string.menu_cobranza, R.drawable.ic_grafico),
+        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona)
+    )
+    Rol.SOPORTE -> listOf(
+        OpcionMenu(Ruta.Reportes.ruta, R.string.menu_reportes, R.drawable.ic_reporte),
+        OpcionMenu(Ruta.Recomendaciones.ruta, R.string.menu_recomendaciones, R.drawable.ic_recomendar),
+        OpcionMenu(Ruta.CompromisosEmpresa.ruta, R.string.menu_compromisos, R.drawable.ic_lista),
         OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona)
     )
 }

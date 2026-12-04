@@ -39,7 +39,7 @@ Todas las cuentas de prueba usan la contraseña `Pago#2026`. Un cliente no puede
 - Pago con débito, crédito o pago simulado; generación automática de la siguiente cuota y comprobante.
 - Foto de perfil desde cámara o galería y foto de la boleta al registrar un compromiso. Las imágenes se guardan en el servidor y la base de datos solo guarda su URL.
 - Lectura automática del monto, la fecha y la empresa desde la foto de la boleta.
-- Escaneo de tarjetas: una foto del frente completa el número, el vencimiento y el titular. La lectura se hace en el teléfono y la foto se borra al terminar.
+- Escaneo de tarjetas con la cámara: completa el número, el vencimiento y el titular. La lectura se hace en el teléfono y la foto se borra al terminar.
 - Indicadores económicos (UF, dólar y UTM) desde la API pública mindicador.cl, con su variación respecto del valor anterior: ▲ en verde si sube y ▼ en rojo si baja.
 - Recordatorios de vencimiento con notificaciones, modo oscuro y modo sin conexión.
 - Persistencia local con SharedPreferences: sesión, servidor elegido, modo oscuro y última sincronización.

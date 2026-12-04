@@ -33,4 +33,36 @@ class IndicadoresTest {
 
         assertEquals(listOf("UF", "UTM"), indicadores.disponibles.map { it.nombre })
     }
+
+    @Test
+    fun tendencia_valorMayorQueElAnterior_sube() {
+        val uf = IndicadorEconomico("UF", 41_467.45, 41_459.20)
+
+        assertEquals(Tendencia.SUBE, uf.tendencia)
+        assertEquals("▲ 0,02 %", textoVariacion(uf))
+    }
+
+    @Test
+    fun tendencia_valorMenorQueElAnterior_baja() {
+        val dolar = IndicadorEconomico("Dólar", 1_026.10, 1_031.85)
+
+        assertEquals(Tendencia.BAJA, dolar.tendencia)
+        assertEquals("▼ 0,56 %", textoVariacion(dolar))
+    }
+
+    @Test
+    fun tendencia_mismoValor_quedaIgual() {
+        val utm = IndicadorEconomico("UTM", 72_802.0, 72_802.0)
+
+        assertEquals(Tendencia.IGUAL, utm.tendencia)
+        assertEquals("= 0,00 %", textoVariacion(utm))
+    }
+
+    @Test
+    fun variacion_sinValorAnterior_noSeMuestra() {
+        val utm = IndicadorEconomico("UTM", 72_802.0)
+
+        assertNull(utm.tendencia)
+        assertNull(textoVariacion(utm))
+    }
 }

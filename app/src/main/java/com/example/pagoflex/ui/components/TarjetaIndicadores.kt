@@ -20,10 +20,13 @@ import androidx.compose.ui.unit.dp
 import com.example.pagoflex.model.EstadoIndicadores
 import com.example.pagoflex.model.IndicadorEconomico
 import com.example.pagoflex.model.IndicadoresDelDia
+import com.example.pagoflex.model.Tendencia
 import com.example.pagoflex.model.formatoFecha
 import com.example.pagoflex.model.formatoValorIndicador
+import com.example.pagoflex.model.textoVariacion
 import com.example.pagoflex.ui.theme.Dimens
 import com.example.pagoflex.ui.theme.PagoFlexTheme
+import com.example.pagoflex.ui.theme.coloresExtra
 import java.time.LocalDate
 
 @Composable
@@ -55,7 +58,7 @@ fun TarjetaIndicadores(
                     }
                     actual.indicadores.fecha?.let {
                         Text(
-                            text = "Valores al ${formatoFecha(it)}",
+                            text = "Valores al ${formatoFecha(it)} · variación respecto del valor anterior",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -83,6 +86,18 @@ private fun ValorIndicador(indicador: IndicadorEconomico) {
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
+        textoVariacion(indicador)?.let { variacion ->
+            Text(
+                text = variacion,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = when (indicador.tendencia) {
+                    Tendencia.SUBE -> MaterialTheme.coloresExtra.exito
+                    Tendencia.BAJA -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+        }
     }
 }
 
@@ -94,9 +109,9 @@ private fun TarjetaIndicadoresPreview() {
             estado = EstadoIndicadores.Listo(
                 IndicadoresDelDia(
                     fecha = LocalDate.of(2026, 12, 1),
-                    uf = IndicadorEconomico("UF", 39_870.45),
-                    dolar = IndicadorEconomico("Dólar", 945.12),
-                    utm = IndicadorEconomico("UTM", 69_265.0)
+                    uf = IndicadorEconomico("UF", 41_467.45, 41_459.20),
+                    dolar = IndicadorEconomico("Dólar", 1_026.10, 1_031.85),
+                    utm = IndicadorEconomico("UTM", 72_802.0, 72_802.0)
                 )
             ),
             onReintentar = {}

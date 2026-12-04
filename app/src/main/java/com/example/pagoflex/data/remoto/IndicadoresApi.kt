@@ -3,44 +3,51 @@ package com.example.pagoflex.data.remoto
 import com.example.pagoflex.model.IndicadorEconomico
 import com.example.pagoflex.model.IndicadoresDelDia
 import com.example.pagoflex.model.fechaIndicador
-import com.google.gson.annotations.SerializedName
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Path
+import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
-class IndicadorMindicador(
-    val codigo: String?,
-    val nombre: String?,
-    @SerializedName("unidad_medida") val unidadMedida: String?,
+class ValorSerie(
     val fecha: String?,
     val valor: Double?
 )
 
-class RespuestaMindicador(
-    val fecha: String?,
-    val uf: IndicadorMindicador?,
-    val dolar: IndicadorMindicador?,
-    val utm: IndicadorMindicador?
+class SerieMindicador(
+    val codigo: String?,
+    val nombre: String?,
+    val serie: List<ValorSerie>?
 )
 
 interface IndicadoresApi {
-    @GET("api")
-    suspend fun indicadores(): RespuestaMindicador
+    @GET("api/{codigo}")
+    suspend fun serie(@Path("codigo") codigo: String): SerieMindicador
 }
 
-fun RespuestaMindicador.aIndicadores(): IndicadoresDelDia = IndicadoresDelDia(
-    fecha = fechaIndicador(fecha),
-    uf = uf.aIndicador("UF"),
-    dolar = dolar.aIndicador("Dólar"),
-    utm = utm.aIndicador("UTM")
-)
+private fun SerieMindicador.valoresRecientes(): List<ValorSerie> =
+    serie.orEmpty().filter { it.valor != null }.sortedByDescending { it.fecha.orEmpty() }
 
-private fun IndicadorMindicador?.aIndicador(nombreCorto: String): IndicadorEconomico? {
-    val valor = this?.valor ?: return null
-    return IndicadorEconomico(nombre = nombreCorto, valor = valor)
+fun SerieMindicador.aIndicador(nombreCorto: String): IndicadorEconomico? {
+    val valores = valoresRecientes()
+    val actual = valores.firstOrNull()?.valor ?: return null
+    return IndicadorEconomico(nombre = nombreCorto, valor = actual, valorAnterior = valores.getOrNull(1)?.valor)
 }
+
+fun SerieMindicador.fechaActual(): LocalDate? = fechaIndicador(valoresRecientes().firstOrNull()?.fecha)
+
+fun indicadoresDesde(uf: SerieMindicador?, dolar: SerieMindicador?, utm: SerieMindicador?): IndicadoresDelDia =
+    IndicadoresDelDia(
+        fecha = listOfNotNull(uf, dolar, utm).firstNotNullOfOrNull { it.fechaActual() },
+        uf = uf?.aIndicador("UF"),
+        dolar = dolar?.aIndicador("Dólar"),
+        utm = utm?.aIndicador("UTM")
+    )
 
 object ServicioIndicadores {
     const val URL_BASE = "https://mindicador.cl/"
@@ -51,7 +58,7 @@ object ServicioIndicadores {
             .client(
                 OkHttpClient.Builder()
                     .connectTimeout(10, TimeUnit.SECONDS)
-                    .readTimeout(15, TimeUnit.SECONDS)
+                    .readTimeout(20, TimeUnit.SECONDS)
                     .build()
             )
             .addConverterFactory(GsonConverterFactory.create())
@@ -59,5 +66,18 @@ object ServicioIndicadores {
             .create(IndicadoresApi::class.java)
     }
 
-    suspend fun obtener(): IndicadoresDelDia = api.indicadores().aIndicadores()
+    private suspend fun serieOpcional(codigo: String): SerieMindicador? = try {
+        api.serie(codigo)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
+    suspend fun obtener(): IndicadoresDelDia = coroutineScope {
+        val uf = async { serieOpcional("uf") }
+        val dolar = async { serieOpcional("dolar") }
+        val utm = async { serieOpcional("utm") }
+        indicadoresDesde(uf.await(), dolar.await(), utm.await())
+    }
 }

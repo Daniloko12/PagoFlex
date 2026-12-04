@@ -39,7 +39,7 @@ Todas las cuentas de prueba usan la contraseña `Pago#2026`. Un cliente no puede
 - Pago con débito, crédito o pago simulado; generación automática de la siguiente cuota y comprobante.
 - Foto de perfil desde cámara o galería y foto de la boleta al registrar un compromiso. Las imágenes se guardan en el servidor y la base de datos solo guarda su URL.
 - Lectura automática del monto, la fecha y la empresa desde la foto de la boleta.
-- Indicadores económicos del día (UF, dólar y UTM) desde la API pública mindicador.cl.
+- Indicadores económicos (UF, dólar y UTM) desde la API pública mindicador.cl, con su variación respecto del valor anterior: ▲ en verde si sube y ▼ en rojo si baja.
 - Recordatorios de vencimiento con notificaciones, modo oscuro y modo sin conexión.
 - Persistencia local con SharedPreferences: sesión, servidor elegido, modo oscuro y última sincronización.
 - Animaciones en mensajes, tarjetas y cambios de estado.
@@ -75,7 +75,7 @@ Todas las rutas pasan por el API Gateway (`http://<IP del PC>:8080`).
 | GET | /api/movimientos | ms-movimientos |
 | POST | /api/admin/{usuarios, compromisos, pagos, movimientos}/restablecer | los cuatro |
 
-API externa: `GET https://mindicador.cl/api` (se usan `uf`, `dolar` y `utm`).
+API externa: `GET https://mindicador.cl/api/uf`, `/api/dolar` y `/api/utm`. De cada serie se usan el valor más reciente y el anterior para mostrar la variación.
 
 ## Cómo ejecutar
 

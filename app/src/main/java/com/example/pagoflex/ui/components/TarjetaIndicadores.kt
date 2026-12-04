@@ -58,7 +58,7 @@ fun TarjetaIndicadores(
                     }
                     actual.indicadores.fecha?.let {
                         Text(
-                            text = "Valores al ${formatoFecha(it)} · variación respecto del valor anterior",
+                            text = "Al ${formatoFecha(it)} · comparado con el valor anterior",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

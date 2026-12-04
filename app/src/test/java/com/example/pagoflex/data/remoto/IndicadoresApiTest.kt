@@ -6,60 +6,76 @@ import org.junit.Test
 import java.time.LocalDate
 
 class IndicadoresApiTest {
+    private fun indicador(codigo: String, fecha: String, valor: Double?) =
+        IndicadorMindicador(codigo, codigo, "Pesos", fecha, valor)
+
     private fun serie(codigo: String, vararg valores: Pair<String, Double?>) =
         SerieMindicador(codigo, codigo, valores.map { (fecha, valor) -> ValorSerie(fecha, valor) })
 
-    private val uf = serie("uf", "2026-12-04T03:00:00.000Z" to 41_467.45, "2026-12-03T03:00:00.000Z" to 41_459.20)
-    private val dolar = serie("dolar", "2026-12-03T03:00:00.000Z" to 1_031.85, "2026-12-04T03:00:00.000Z" to 1_026.10)
-    private val utm = serie("utm", "2026-12-01T03:00:00.000Z" to 72_802.0)
+    private val deHoy = RespuestaMindicador(
+        "2026-12-04T15:00:00.000Z",
+        indicador("uf", "2026-12-04T03:00:00.000Z", 41_467.45),
+        indicador("dolar", "2026-12-04T03:00:00.000Z", 1_026.10),
+        indicador("utm", "2026-12-01T03:00:00.000Z", 72_802.0)
+    )
+
+    private val serieUf = serie(
+        "uf",
+        "2026-12-09T03:00:00.000Z" to 41_490.10,
+        "2026-12-04T03:00:00.000Z" to 41_467.45,
+        "2026-12-03T03:00:00.000Z" to 41_459.20
+    )
 
     @Test
-    fun aIndicador_tomaElValorMasRecienteYElAnterior() {
-        val indicador = uf.aIndicador("UF")
-
-        assertEquals(41_467.45, indicador!!.valor, 0.0)
-        assertEquals(41_459.20, indicador.valorAnterior!!, 0.0)
-    }
-
-    @Test
-    fun aIndicador_serieDesordenada_laOrdenaPorFecha() {
-        val indicador = dolar.aIndicador("Dólar")
-
-        assertEquals(1_026.10, indicador!!.valor, 0.0)
-        assertEquals(1_031.85, indicador.valorAnterior!!, 0.0)
-    }
-
-    @Test
-    fun aIndicador_conUnSoloValor_quedaSinValorAnterior() {
-        assertNull(utm.aIndicador("UTM")!!.valorAnterior)
-    }
-
-    @Test
-    fun aIndicador_serieVaciaOSinValores_noHayIndicador() {
-        assertNull(SerieMindicador("uf", "UF", null).aIndicador("UF"))
-        assertNull(serie("uf", "2026-12-04T03:00:00.000Z" to null).aIndicador("UF"))
-    }
-
-    @Test
-    fun indicadoresDesde_lasTresSeries_armaLosIndicadoresConLaFechaMasReciente() {
-        val indicadores = indicadoresDesde(uf, dolar, utm)
+    fun aIndicadores_sinSeries_muestraLosTresValoresSinVariacion() {
+        val indicadores = deHoy.aIndicadores()
 
         assertEquals(LocalDate.of(2026, 12, 4), indicadores.fecha)
         assertEquals(listOf("UF", "Dólar", "UTM"), indicadores.disponibles.map { it.nombre })
+        assertNull(indicadores.uf!!.valorAnterior)
     }
 
     @Test
-    fun indicadoresDesde_unaSerieQueNoLlego_quedaFuera() {
-        val indicadores = indicadoresDesde(uf, null, utm)
+    fun aIndicadores_conSerie_usaElValorAnteriorAlDeHoy() {
+        val indicadores = deHoy.aIndicadores(mapOf("uf" to serieUf))
 
-        assertEquals(listOf("UF", "UTM"), indicadores.disponibles.map { it.nombre })
+        assertEquals(41_459.20, indicadores.uf!!.valorAnterior!!, 0.0)
     }
 
     @Test
-    fun indicadoresDesde_ningunaSerie_noTieneFechaNiIndicadores() {
-        val indicadores = indicadoresDesde(null, null, null)
+    fun aIndicadores_unaSerieQueNoLlego_dejaEseIndicadorSinVariacion() {
+        val indicadores = deHoy.aIndicadores(mapOf("uf" to serieUf, "dolar" to null))
 
-        assertNull(indicadores.fecha)
-        assertEquals(0, indicadores.disponibles.size)
+        val dolar = indicadores.dolar!!
+        assertEquals(1_026.10, dolar.valor, 0.0)
+        assertNull(dolar.valorAnterior)
+    }
+
+    @Test
+    fun aIndicadores_indicadorSinValor_quedaFueraDeLaLista() {
+        val sinDolar = RespuestaMindicador("2026-12-04T15:00:00.000Z", deHoy.uf, indicador("dolar", "2026-12-04T03:00:00.000Z", null), null)
+
+        assertEquals(listOf("UF"), sinDolar.aIndicadores().disponibles.map { it.nombre })
+    }
+
+    @Test
+    fun valorAnteriorA_ignoraFechasFuturasYElMismoDia() {
+        val anterior = serieUf.valorAnteriorA(LocalDate.of(2026, 12, 4))
+
+        assertEquals(41_459.20, anterior!!, 0.0)
+    }
+
+    @Test
+    fun valorAnteriorA_utmMensual_tomaElMesAnterior() {
+        val serieUtm = serie("utm", "2026-12-01T03:00:00.000Z" to 72_802.0, "2026-11-01T03:00:00.000Z" to 72_440.0)
+
+        assertEquals(72_440.0, serieUtm.valorAnteriorA(LocalDate.of(2026, 12, 1))!!, 0.0)
+    }
+
+    @Test
+    fun valorAnteriorA_sinSerieOSinFecha_devuelveNull() {
+        assertNull((null as SerieMindicador?).valorAnteriorA(LocalDate.of(2026, 12, 4)))
+        assertNull(serieUf.valorAnteriorA(null))
+        assertNull(serie("uf", "2026-12-05T03:00:00.000Z" to 41_470.0).valorAnteriorA(LocalDate.of(2026, 12, 4)))
     }
 }

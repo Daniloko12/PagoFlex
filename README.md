@@ -75,7 +75,7 @@ Todas las rutas pasan por el API Gateway (`http://<IP del PC>:8080`).
 | GET | /api/movimientos | ms-movimientos |
 | POST | /api/admin/{usuarios, compromisos, pagos, movimientos}/restablecer | los cuatro |
 
-API externa: `GET https://mindicador.cl/api/uf`, `/api/dolar` y `/api/utm`. De cada serie se usan el valor más reciente y el anterior para mostrar la variación.
+API externa: `GET https://mindicador.cl/api` para los valores del día y `GET https://mindicador.cl/api/{uf|dolar|utm}` para el valor anterior con que se calcula la variación.
 
 ## Cómo ejecutar
 

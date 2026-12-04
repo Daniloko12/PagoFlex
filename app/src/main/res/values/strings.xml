@@ -5,7 +5,7 @@
     <string name="marca_titular">Todos tus pagos, en un solo lugar</string>
     <string name="marca_bajada">Revisa lo que vence, paga en un minuto y guarda tus comprobantes.</string>
     <string name="titulo_ingreso">Iniciar sesión</string>
-    <string name="texto_ingreso">Ingresa con el correo y la contraseña de tu cuenta. La app reconoce tu rol y abre tu pantalla.</string>
+    <string name="texto_ingreso">Ingresa con tu correo y contraseña.</string>
     <string name="campo_correo">Correo electrónico</string>
     <string name="ayuda_correo">Ej: nombre@gmail.com</string>
     <string name="campo_clave">Contraseña</string>

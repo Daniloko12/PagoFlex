@@ -187,11 +187,11 @@ class BaseDatosTest {
         assertEquals(listOf(102, 101, 103, 105), avisos.map { it.compromiso.idCompromiso })
         assertEquals(LocalDateTime.of(2026, 10, 6, 9, 0), avisos[0].fechaEntrega)
         assertEquals(
-            "Camila, te falta \"Cuota social octubre\" de Club Los Halcones para quedar al día. Puedes dejarlo listo en un minuto.",
+            "\"Cuota social octubre\" de Club Los Halcones venció el 05-10-2026. Total a pagar: ${formatoPesos(17_000)}.",
             avisos[0].mensaje
         )
         assertEquals(LocalDateTime.of(2026, 10, 7, 9, 0), avisos[1].fechaEntrega)
-        assertEquals("Camila, \"Arriendo departamento octubre\" de Plaza Oriente vence el 10-10-2026. ¡Vas bien!", avisos[1].mensaje)
+        assertEquals("\"Arriendo departamento octubre\" de Plaza Oriente vence el 10-10-2026.", avisos[1].mensaje)
     }
 
     @Test
@@ -201,7 +201,7 @@ class BaseDatosTest {
         val aviso = diezDeOctubre.avisosProgramados(camila, true, DiasAnticipacion.TRES, LocalTime.of(15, 0))
             .first { it.compromiso.idCompromiso == Compromisos.ARRIENDO_CAMILA }
 
-        assertEquals("Hoy es el último día sin recargo para \"Arriendo departamento octubre\" de Plaza Oriente.", aviso.mensaje)
+        assertEquals("\"Arriendo departamento octubre\" de Plaza Oriente vence hoy. Paga hoy para evitar el recargo.", aviso.mensaje)
         assertEquals(LocalDateTime.of(2026, 10, 10, 15, 0), aviso.fechaEntrega)
     }
 

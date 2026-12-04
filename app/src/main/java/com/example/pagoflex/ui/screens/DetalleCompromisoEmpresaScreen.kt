@@ -153,7 +153,7 @@ fun DetalleCompromisoEmpresaScreen(
                     when {
                         registradoPor != null -> nombreCorto(registradoPor)
                         datos.registradoPorElCliente(compromiso) -> "El cliente, desde la app"
-                        else -> "Equipo PagoFlex (planilla)"
+                        else -> "Equipo PagoFlex"
                     }
                 )
                 FilaDato("Registrado el", formatoFecha(compromiso.fechaRegistro.toLocalDate()))
@@ -201,7 +201,7 @@ fun DetalleCompromisoEmpresaScreen(
                     FilaDato("Medio de pago", textoMedioPago(datos, pago))
                     FilaDato("N° de comprobante", pago.numeroComprobante)
                 }
-                TarjetaMensaje(texto = "Este compromiso está pagado: un compromiso pagado nunca se anula.")
+                TarjetaMensaje(texto = "Un compromiso pagado no se puede anular.")
             }
             if (reporte != null) {
                 TarjetaSeccion(titulo = "La persona reportó un problema") {
@@ -221,7 +221,7 @@ fun DetalleCompromisoEmpresaScreen(
 
             TarjetaSeccion(
                 titulo = "Historial de este compromiso",
-                subtitulo = "Cada cambio queda guardado con la fecha y quién lo hizo"
+                subtitulo = "Cada cambio con su fecha y autor"
             ) {
                 LineaDeTiempo(movimientos = datos.movimientosDelCompromiso(compromiso.idCompromiso), datos = datos)
             }
@@ -229,7 +229,7 @@ fun DetalleCompromisoEmpresaScreen(
             if (sePuedeAnular) {
                 TarjetaSeccion(
                     titulo = "Anular este compromiso",
-                    subtitulo = "Si no corresponde cobrarlo. Para corregir un dato, usa \"Modificar\"."
+                    subtitulo = "Solo si el cobro no corresponde. Para corregir un dato, usa Modificar."
                 ) {
                     GrupoRadio(
                         opciones = MotivoAnulacion.entries,

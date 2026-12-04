@@ -24,7 +24,7 @@ sealed interface EstadoIndicadores {
     data class Error(val mensaje: String) : EstadoIndicadores
 }
 
-const val MENSAJE_SIN_INDICADORES = "No pudimos traer los indicadores del día. Revisa tu conexión a internet."
+const val MENSAJE_SIN_INDICADORES = "No se pudieron cargar los indicadores. Revisa la conexión a internet."
 
 fun formatoValorIndicador(valor: Double): String {
     val centavos = Math.round(valor * 100)

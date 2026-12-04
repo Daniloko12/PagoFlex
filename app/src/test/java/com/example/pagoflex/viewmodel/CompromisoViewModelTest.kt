@@ -466,7 +466,7 @@ class CompromisoViewModelTest {
         viewModel.onEnviarRecomendacion(cincoDeOctubre, datos.fechaHoy)
 
         assertEquals(
-            "Puedes registrar hasta 5 recomendaciones por mes. ¡Gracias por tu entusiasmo!",
+            "Puedes registrar hasta 5 recomendaciones por mes.",
             viewModel.recomendacion.value.errorRecomendacion
         )
     }

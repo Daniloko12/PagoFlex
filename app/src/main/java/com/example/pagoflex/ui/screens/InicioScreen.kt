@@ -113,8 +113,8 @@ fun InicioScreen(
             item {
                 TarjetaSeccion(
                     titulo = "Filtrar compromisos",
-                    subtitulo = if (filtros.cantidadActivos == 0) "Mostrando lo que tienes por pagar"
-                    else "${filtros.cantidadActivos} filtro(s) activo(s)"
+                    subtitulo = if (filtros.cantidadActivos == 0) "Estado, organización y vencimiento"
+                    else if (filtros.cantidadActivos == 1) "1 filtro activo" else "${filtros.cantidadActivos} filtros activos"
                 ) {
                     val giro by animateFloatAsState(targetValue = if (mostrarFiltros) 180f else 0f, label = "giroFiltros")
                     TextButton(onClick = { mostrarFiltros = !mostrarFiltros }) {
@@ -173,15 +173,15 @@ fun InicioScreen(
             item {
                 TituloLista(
                     texto = "Tus compromisos (${compromisos.size})",
-                    subtitulo = "Toca uno para ver el detalle o pagarlo."
+                    subtitulo = "Ordenados por fecha de vencimiento"
                 )
             }
             if (compromisos.isEmpty()) {
                 item {
                     if (filtros.cantidadActivos == 0) {
-                        TarjetaMensaje(texto = "¡Estás al día! No tienes compromisos por pagar.", exito = true)
+                        TarjetaMensaje(texto = "Estás al día. No tienes compromisos por pagar.", exito = true)
                     } else {
-                        MensajeVacio("No hay compromisos con estos filtros.")
+                        MensajeVacio("Ningún compromiso coincide con los filtros.")
                     }
                 }
             }
@@ -202,7 +202,7 @@ fun InicioScreen(
             }
             item {
                 TextButton(onClick = onVerAvance, modifier = Modifier.fillMaxWidth()) {
-                    Text("Ver el avance de tus cuotas y tu cumplimiento")
+                    Text("Ver avance de cuotas y cumplimiento")
                 }
             }
         }
@@ -235,12 +235,18 @@ private fun ResumenDelMes(datos: BaseDatos, resumen: ResumenSituacion) {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = listOfNotNull(
-                    proximo?.let { "Próximo: ${formatoFecha(it.fechaVencimiento)} · ${datos.empresaPorId(it.idEmpresa)?.nombreFantasia ?: ""}" },
-                    if (resumen.cantidadVencidos > 0) "${resumen.cantidadVencidos} vencido(s)" else null
-                ).joinToString("  ·  ").ifEmpty { "Sin vencimientos próximos" },
+                text = proximo?.let {
+                    "Próximo vencimiento: ${formatoFecha(it.fechaVencimiento)} · ${datos.empresaPorId(it.idEmpresa)?.nombreFantasia ?: ""}"
+                } ?: "Sin vencimientos próximos",
                 style = MaterialTheme.typography.bodyMedium
             )
+            if (resumen.cantidadVencidos > 0) {
+                Text(
+                    text = if (resumen.cantidadVencidos == 1) "1 compromiso vencido" else "${resumen.cantidadVencidos} compromisos vencidos",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }

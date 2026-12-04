@@ -151,7 +151,7 @@ fun ComprobanteScreen(
                 FilaDato("Folio del compromiso", compromiso.folio)
             }
             Text(
-                text = "Este comprobante no cambia y siempre lo encontrarás en tu historial de pagos.",
+                text = "El comprobante queda guardado en tu historial de pagos.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

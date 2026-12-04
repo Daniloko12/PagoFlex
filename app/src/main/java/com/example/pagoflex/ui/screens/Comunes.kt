@@ -63,7 +63,7 @@ fun fotoDe(avatar: ByteArray?): ImageBitmap? = remember(avatar) {
 @Composable
 fun TarjetaBoleta(foto: ByteArray?) {
     val imagen = fotoDe(foto) ?: return
-    TarjetaSeccion(titulo = "Boleta escaneada", subtitulo = "Foto que se adjuntó al agregar este pago") {
+    TarjetaSeccion(titulo = "Boleta escaneada", subtitulo = "Foto adjunta al registrar el compromiso") {
         Image(
             bitmap = imagen,
             contentDescription = "Foto de la boleta",
@@ -131,7 +131,7 @@ fun textoDias(dias: Int): String = if (dias == 1) "1 día" else "$dias días"
 
 fun textoVencimiento(compromiso: Compromiso, hoy: LocalDate): String = when {
     compromiso.estado == EstadoCompromiso.VENCIDO ->
-        "Venció el ${formatoFecha(compromiso.fechaVencimiento)} (hace ${textoDias(diasAtraso(compromiso, hoy))})"
+        "Venció el ${formatoFecha(compromiso.fechaVencimiento)} · ${textoDias(diasAtraso(compromiso, hoy))} de atraso"
     compromiso.fechaVencimiento == hoy -> "Vence hoy"
     compromiso.fechaVencimiento.isBefore(hoy) -> "Vencía el ${formatoFecha(compromiso.fechaVencimiento)}"
     else -> "Vence el ${formatoFecha(compromiso.fechaVencimiento)}"
@@ -240,7 +240,7 @@ fun AvisoSinConexion(
                 label = "ultimaActualizacion"
             ) { hora ->
                 Text(
-                    text = "Sin conexión. Te mostramos tu última situación conocida, del $hora. Se actualizará sola al volver la conexión.",
+                    text = "Sin conexión. Información guardada el $hora; se actualizará al volver la conexión.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }

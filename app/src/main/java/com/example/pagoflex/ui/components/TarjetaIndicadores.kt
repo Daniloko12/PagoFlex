@@ -33,8 +33,8 @@ fun TarjetaIndicadores(
     modifier: Modifier = Modifier
 ) {
     TarjetaSeccion(
-        titulo = "Indicadores económicos de hoy",
-        subtitulo = "Fuente: mindicador.cl (API pública)",
+        titulo = "Indicadores económicos",
+        subtitulo = "Fuente: mindicador.cl",
         modifier = modifier
     ) {
         AnimatedContent(targetState = estado, label = "indicadores") { actual ->
@@ -44,7 +44,7 @@ fun TarjetaIndicadores(
                     horizontalArrangement = Arrangement.spacedBy(Dimens.espacioChico)
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(Dimens.tamanoIcono), strokeWidth = 2.dp)
-                    Text(text = "Consultando la UF, el dólar y la UTM…", style = MaterialTheme.typography.bodyMedium)
+                    Text(text = "Cargando indicadores…", style = MaterialTheme.typography.bodyMedium)
                 }
                 is EstadoIndicadores.Listo -> Column(verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
                     Row(

@@ -100,7 +100,7 @@ fun ClientesScreen(
             item {
                 TituloLista(
                     texto = if (clientes.size == 1) "1 cliente" else "${clientes.size} clientes",
-                    subtitulo = "Toca uno para ver su ficha, editarlo o registrarle un compromiso."
+                    subtitulo = "Ordenados por apellido"
                 )
             }
             if (clientes.isEmpty()) {

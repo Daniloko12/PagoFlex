@@ -233,8 +233,7 @@ fun RecuperarClaveContent(
             verticalArrangement = Arrangement.spacedBy(Dimens.espacioMedio)
         ) {
             TarjetaMensaje(
-                texto = "Para proteger tu cuenta te enviamos un código de $LARGO_CODIGO_RECUPERACION números. " +
-                    "Solo quien recibe ese código puede crear una contraseña nueva.",
+                texto = "Te enviaremos un código de $LARGO_CODIGO_RECUPERACION números para crear una contraseña nueva.",
                 icono = R.drawable.ic_escudo
             )
 
@@ -265,7 +264,7 @@ fun RecuperarClaveContent(
             )
 
             TextButton(onClick = onPedirAyuda, modifier = Modifier.fillMaxWidth()) {
-                Text("¿Sigues sin poder entrar? Escríbenos a soporte")
+                Text("¿Problemas para ingresar? Contacta a soporte")
             }
         }
     }
@@ -336,9 +335,7 @@ private fun PasoCodigo(
 ) {
     TarjetaSeccion(
         titulo = "2. ${PasoRecuperacion.CODIGO.titulo}",
-        subtitulo = "Si los datos corresponden a una cuenta activa, te enviamos el código en una notificación, " +
-            "como el correo que llegaría a ${uiState.correo}. Vence en $MINUTOS_VIGENCIA_CODIGO minutos " +
-            "y tienes $INTENTOS_MAXIMOS_CODIGO intentos."
+        subtitulo = "Enviado a ${uiState.correo} como notificación. Vence en $MINUTOS_VIGENCIA_CODIGO minutos; tienes $INTENTOS_MAXIMOS_CODIGO intentos."
     ) {
         CampoTexto(
             valor = uiState.codigo,
@@ -371,7 +368,7 @@ private fun PasoClave(
     onCambiarDatos: () -> Unit
 ) {
     TarjetaSeccion(titulo = "3. ${PasoRecuperacion.CLAVE.titulo}", subtitulo = "Debe cumplir los 5 requisitos de seguridad") {
-        TarjetaMensaje(texto = "Código verificado. Ya puedes crear tu contraseña.", exito = true)
+        TarjetaMensaje(texto = "Código verificado.", exito = true)
         CampoContrasena(
             valor = uiState.claveNueva,
             onValorCambia = onClaveNuevaCambia,

@@ -160,7 +160,7 @@ fun RegistroContent(
 
             TarjetaSeccion(
                 titulo = "Tu contraseña",
-                subtitulo = "La guardamos cifrada: ni PagoFlex puede leerla. Toca el ojo de cada campo para ver lo que escribiste."
+                subtitulo = "Se guarda cifrada. Usa el ícono del ojo para ver lo que escribes."
             ) {
                 CampoContrasena(
                     valor = uiState.clave,

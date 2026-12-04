@@ -445,7 +445,7 @@ class CompromisoViewModel : ViewModel() {
         val delMes = propias.count { YearMonth.from(it.fecha) == YearMonth.from(hoy) }
         val errorRecomendacion = when {
             existente != null -> "Ya recomendaste a ${existente.nombreOrganizacion}. Su estado es: ${existente.estado.etiqueta}."
-            delMes >= 5 -> "Puedes registrar hasta 5 recomendaciones por mes. ¡Gracias por tu entusiasmo!"
+            delMes >= 5 -> "Puedes registrar hasta 5 recomendaciones por mes."
             else -> null
         }
 

@@ -194,11 +194,11 @@ fun BaseDatos.avisosProgramados(
             val hora = if (fechaAviso == fechaHoy) horaActual else LocalTime.of(9, 0)
             val mensaje = when {
                 c.estado == EstadoCompromiso.VENCIDO ->
-                    "${primerNombre(usuario)}, te falta \"${c.concepto}\" de $empresa para quedar al día. Puedes dejarlo listo en un minuto."
+                    "\"${c.concepto}\" de $empresa venció el ${formatoFecha(c.fechaVencimiento)}. Total a pagar: ${formatoPesos(totalAPagar(c))}."
                 c.fechaVencimiento == fechaHoy ->
-                    "Hoy es el último día sin recargo para \"${c.concepto}\" de $empresa."
+                    "\"${c.concepto}\" de $empresa vence hoy. Paga hoy para evitar el recargo."
                 else ->
-                    "${primerNombre(usuario)}, \"${c.concepto}\" de $empresa vence el ${formatoFecha(c.fechaVencimiento)}. ¡Vas bien!"
+                    "\"${c.concepto}\" de $empresa vence el ${formatoFecha(c.fechaVencimiento)}."
             }
             AvisoProgramado(c, ajustarHorarioAviso(LocalDateTime.of(fechaAviso, hora)), mensaje)
         }

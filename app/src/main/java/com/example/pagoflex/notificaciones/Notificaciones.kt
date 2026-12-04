@@ -85,7 +85,7 @@ object Notificaciones {
     }
 
     fun mostrarSinAvisos(context: Context): Boolean =
-        mostrar(context, ID_SIN_AVISOS, CANAL_VENCIMIENTOS, "Estás al día", "No tienes vencimientos por avisar. ¡Sigue así!")
+        mostrar(context, ID_SIN_AVISOS, CANAL_VENCIMIENTOS, "Estás al día", "No tienes vencimientos por avisar.")
 
     fun mostrarCodigo(context: Context, codigo: String): Boolean =
         mostrar(

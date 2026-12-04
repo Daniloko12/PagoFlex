@@ -73,7 +73,7 @@ fun AvisosScreen(
         if (!concedido) {
             scope.launch {
                 val resultado = snackbarHostState.showSnackbar(
-                    message = "Sin permiso no podemos avisarte de tus vencimientos. Puedes activarlo en Ajustes.",
+                    message = "Sin el permiso de notificaciones no recibirás avisos. Actívalo en Ajustes.",
                     actionLabel = "Ajustes",
                     duration = SnackbarDuration.Long
                 )
@@ -105,13 +105,13 @@ fun AvisosScreen(
             item {
                 TarjetaSeccion(
                     titulo = "Avisos de vencimiento",
-                    subtitulo = "Tú eliges cuándo enterarte. Nuestros mensajes siempre son positivos."
+                    subtitulo = "Elige con cuánta anticipación recibirlos"
                 ) {
                     InterruptorConTexto(
                         texto = "Recibir avisos",
                         activado = activos,
                         onCambio = { activos = it },
-                        descripcion = "Máximo un aviso por compromiso al día y nunca entre las 22:00 y las 08:00"
+                        descripcion = "Un aviso por compromiso al día, entre las 08:00 y las 22:00"
                     )
                     Text(text = "¿Con cuánta anticipación?", style = MaterialTheme.typography.titleMedium)
                     GrupoRadio(
@@ -140,7 +140,7 @@ fun AvisosScreen(
                     modifier = Modifier.animateContentSize()
                 ) {
                     AnimatedVisibility(visible = !activos, label = "avisosApagados") {
-                        Text(text = "Desactivaste los avisos. Puedes volver a activarlos cuando quieras.", style = MaterialTheme.typography.bodyMedium)
+                        Text(text = "Los avisos están desactivados.", style = MaterialTheme.typography.bodyMedium)
                     }
                     AnimatedVisibility(visible = activos, label = "listaAvisos") {
                         Column(verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
@@ -164,7 +164,7 @@ fun AvisosScreen(
             item {
                 TarjetaSeccion(
                     titulo = "Notificaciones en este teléfono",
-                    subtitulo = "Te avisamos todos los días a las 9:00 con WorkManager, aunque la app esté cerrada."
+                    subtitulo = "Los avisos llegan a las 9:00, aunque la app esté cerrada"
                 ) {
                     TarjetaMensaje(
                         texto = if (permitidas) "Las notificaciones de PagoFlex están activadas."
@@ -195,13 +195,13 @@ fun AvisosScreen(
             item {
                 TarjetaSeccion(
                     titulo = "Modo sin conexión",
-                    subtitulo = "Versión de demostración: muestra cómo se ve la app sin señal, por ejemplo en el Metro."
+                    subtitulo = "Muestra la última información guardada, como si no hubiera señal"
                 ) {
                     InterruptorConTexto(
                         texto = "Simular sin conexión",
                         activado = sinConexion,
                         onCambio = onCambiarConexion,
-                        descripcion = "Verás tu última situación conocida y los pagos no se podrán confirmar"
+                        descripcion = "Los pagos quedan deshabilitados mientras esté activo"
                     )
                 }
             }

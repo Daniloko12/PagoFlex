@@ -245,7 +245,7 @@ class ReglasNegocioTest {
         val mensajes = CategoriaCumplimiento.entries.map { mensajeCategoria(it) }
 
         assertEquals(CategoriaCumplimiento.entries.size, mensajes.distinct().size)
-        assertEquals("Vas muy bien. Cada pago a tiempo suma.", mensajeCategoria(CategoriaCumplimiento.AL_DIA))
+        assertEquals("La mayoría de tus pagos llegan a tiempo.", mensajeCategoria(CategoriaCumplimiento.AL_DIA))
     }
 
     @Test

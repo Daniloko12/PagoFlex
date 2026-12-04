@@ -241,10 +241,10 @@ fun categoriaCumplimiento(porcentaje: Double?): CategoriaCumplimiento = when {
 }
 
 fun mensajeCategoria(categoria: CategoriaCumplimiento): String = when (categoria) {
-    CategoriaCumplimiento.EJEMPLAR -> "¡Excelente! Casi siempre pagas a tiempo."
-    CategoriaCumplimiento.AL_DIA -> "Vas muy bien. Cada pago a tiempo suma."
-    CategoriaCumplimiento.EN_CAMINO -> "Vas avanzando. Tu próximo pago a tiempo te acerca a \"Al día\"."
-    CategoriaCumplimiento.INSUFICIENTE -> "Aún no tienes historial suficiente. Tu indicador aparecerá cuando tengas al menos 3 compromisos."
+    CategoriaCumplimiento.EJEMPLAR -> "Pagas a tiempo casi siempre."
+    CategoriaCumplimiento.AL_DIA -> "La mayoría de tus pagos llegan a tiempo."
+    CategoriaCumplimiento.EN_CAMINO -> "Cada pago a tiempo mejora tu indicador."
+    CategoriaCumplimiento.INSUFICIENTE -> "Tu indicador aparecerá cuando tengas al menos 3 compromisos."
 }
 
 fun tasaCobranza(pagados: Int, total: Int, anulados: Int): Double? {

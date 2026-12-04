@@ -191,7 +191,7 @@ fun AppNavegacion(
                         navController.navigate(rutaInicialDe(usuario.rol).ruta) {
                             popUpTo(Ruta.Ingreso.ruta) { inclusive = true }
                         }
-                        avisar("Bienvenido/a, ${primerNombre(usuario)}. Entraste como ${usuario.rol.etiqueta}.")
+                        avisar("Hola, ${primerNombre(usuario)}. Ingresaste como ${usuario.rol.etiqueta}.")
                     }
                     error
                 },
@@ -217,7 +217,7 @@ fun AppNavegacion(
                         navController.navigate(Ruta.Inicio.ruta) {
                             popUpTo(Ruta.Ingreso.ruta) { inclusive = true }
                         }
-                        avisar("¡Bienvenido/a, ${nueva.nombres.substringBefore(" ")}! Tu cuenta quedó creada.")
+                        avisar("Cuenta creada. Hola, ${nueva.nombres.substringBefore(" ")}.")
                     }
                     error
                 },
@@ -235,7 +235,7 @@ fun AppNavegacion(
                     val error = pagoFlexViewModel.recuperarClave(recuperada)
                     if (error == null) {
                         navController.navigateUp()
-                        avisar("Listo, cambiamos tu contraseña. Ya puedes ingresar con ella.")
+                        avisar("Contraseña actualizada. Ya puedes ingresar.")
                     }
                     error
                 },
@@ -254,7 +254,7 @@ fun AppNavegacion(
                     val error = pagoFlexViewModel.actualizarMisDatos(misDatos)
                     if (error == null) {
                         navController.navigateUp()
-                        avisar("Listo, actualizamos tus datos.")
+                        avisar("Datos actualizados.")
                     }
                     error
                 },
@@ -270,7 +270,7 @@ fun AppNavegacion(
                     val error = pagoFlexViewModel.cambiarMiClave(cambio)
                     if (error == null) {
                         navController.navigateUp()
-                        avisar("Listo, cambiaste tu contraseña. Úsala la próxima vez que ingreses.")
+                        avisar("Contraseña actualizada.")
                     }
                     error
                 },
@@ -369,12 +369,12 @@ fun AppNavegacion(
                                     siguiente != null ->
                                         " Tu cuota ${siguiente.numeroCuota} de ${siguiente.totalCuotas} vence el ${formatoFecha(siguiente.fechaVencimiento)}."
                                     compromiso.numeroCuota != null && compromiso.numeroCuota == compromiso.totalCuotas ->
-                                        " ¡Pagaste todas tus cuotas!"
+                                        " Pagaste todas las cuotas."
                                     else -> ""
                                 }
                                 avisar(
-                                    if (resultado.reconocimientos.isEmpty()) "¡Pago confirmado!$textoSiguiente"
-                                    else "¡Pago confirmado!$textoSiguiente Nuevo reconocimiento: ${resultado.reconocimientos.joinToString(", ")}"
+                                    if (resultado.reconocimientos.isEmpty()) "Pago confirmado.$textoSiguiente"
+                                    else "Pago confirmado.$textoSiguiente Nuevo reconocimiento: ${resultado.reconocimientos.joinToString(", ")}"
                                 )
                             }
                             .onFailure { avisar(it.message ?: PagoFlexViewModel.MENSAJE_PAGO_FALLIDO) }
@@ -459,7 +459,7 @@ fun AppNavegacion(
                 onAgregar = { navController.navigate(Ruta.AgregarTarjeta.ruta) },
                 onQuitar = { idTarjeta ->
                     scope.launch {
-                        avisar(pagoFlexViewModel.quitarTarjeta(idTarjeta) ?: "Listo, quitamos la tarjeta de \"Mis tarjetas\".")
+                        avisar(pagoFlexViewModel.quitarTarjeta(idTarjeta) ?: "Tarjeta eliminada.")
                     }
                 },
                 menu = menuEn(Ruta.Tarjetas),
@@ -479,7 +479,7 @@ fun AppNavegacion(
                             pagoFlexViewModel.agregarTarjeta(nueva)
                                 .onSuccess { tarjeta ->
                                     navController.navigateUp()
-                                    avisar("Guardamos tu ${textoTarjeta(tarjeta)}.")
+                                    avisar("Tarjeta ${textoTarjeta(tarjeta)} guardada.")
                                 }
                                 .onFailure { avisar(it.message ?: "No pudimos guardar la tarjeta. Inténtalo de nuevo.") }
                         }
@@ -503,7 +503,7 @@ fun AppNavegacion(
                         pagoFlexViewModel.registrarRecomendacion(nueva)
                             .onSuccess { recomendacion ->
                                 navController.navigateUp()
-                                avisar("¡Gracias! Registramos tu recomendación de ${recomendacion.nombreOrganizacion}. Te contaremos cuando avance.")
+                                avisar("Recomendación de ${recomendacion.nombreOrganizacion} registrada.")
                             }
                             .onFailure { avisar(it.message ?: "No pudimos registrar la recomendación. Inténtalo de nuevo.") }
                     }
@@ -521,7 +521,7 @@ fun AppNavegacion(
                 sinConexion = sinConexion,
                 onGuardar = { activos, anticipacion ->
                     scope.launch {
-                        avisar(pagoFlexViewModel.guardarAvisos(activos, anticipacion) ?: "Listo, guardamos tus preferencias de avisos.")
+                        avisar(pagoFlexViewModel.guardarAvisos(activos, anticipacion) ?: "Preferencias de avisos guardadas.")
                     }
                 },
                 onCambiarConexion = { sinSenal ->
@@ -624,8 +624,8 @@ fun AppNavegacion(
                                 val persona = pagoFlexViewModel.datos.value.usuarioPorId(compromiso.idUsuarioFinal)
                                 navController.navigateUp()
                                 avisar(
-                                    "Listo: registramos \"${compromiso.concepto}\" para " +
-                                        "${persona?.let { nombreCorto(it) } ?: "la persona"}. Ya lo ve en su app."
+                                    "Compromiso \"${compromiso.concepto}\" registrado para " +
+                                        "${persona?.let { nombreCorto(it) } ?: "la persona"}."
                                 )
                             }
                             .onFailure { avisar(it.message ?: "No pudimos registrar el compromiso. Inténtalo de nuevo.") }
@@ -650,7 +650,7 @@ fun AppNavegacion(
                     val error = pagoFlexViewModel.editarCompromiso(idCompromiso, cambios)
                     if (error == null) {
                         navController.navigateUp()
-                        avisar("Guardamos los cambios de \"${cambios.concepto}\".")
+                        avisar("Cambios guardados en \"${cambios.concepto}\".")
                     }
                     error
                 },
@@ -787,7 +787,7 @@ fun AppNavegacion(
                 admin = admin,
                 onTomar = {
                     scope.launch {
-                        avisar(pagoFlexViewModel.tomarReporte(idReporte) ?: "Tomaste el reporte de $persona. Quedaste como responsable.")
+                        avisar(pagoFlexViewModel.tomarReporte(idReporte) ?: "Reporte de $persona asignado a ti.")
                     }
                 },
                 onResolver = { respuesta ->
@@ -839,7 +839,7 @@ fun AppNavegacion(
                             val nuevoEstado = actual.recomendacionPorId(idRecomendacion)?.estado
                             val reconocimiento = if (nuevoEstado == EstadoRecomendacion.SE_UNIO &&
                                 actual.reconocimientosObtenidos.size > reconocimientosAntes
-                            ) " $quien recibió el reconocimiento Embajador/a PagoFlex." else ""
+                            ) " $quien recibió el reconocimiento de embajador PagoFlex." else ""
                             avisar("${recomendacion.nombreOrganizacion} pasó a \"${nuevoEstado?.etiqueta ?: ""}\".$reconocimiento")
                         }
                     }

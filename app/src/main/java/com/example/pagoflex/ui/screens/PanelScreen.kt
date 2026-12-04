@@ -86,7 +86,7 @@ fun PanelScreen(
                 Column {
                     Text(text = "Hola, ${primerNombre(usuario)}", style = MaterialTheme.typography.headlineSmall)
                     Text(
-                        text = "Así va la cobranza al ${formatoFecha(datos.fechaHoy)}",
+                        text = "Resumen de cobranza al ${formatoFecha(datos.fechaHoy)}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -152,7 +152,7 @@ fun PanelScreen(
                     TarjetaIndicador(
                         titulo = "Recomendaciones",
                         valor = "${resumen.recomendacionesEnCurso} en curso",
-                        detalle = "Toca para avanzarlas",
+                        detalle = "Por gestionar",
                         icono = R.drawable.ic_recomendar,
                         color = colores.enRevision,
                         onClick = onVerRecomendaciones,

@@ -235,7 +235,7 @@ fun RegistrarCompromisoContent(
         ) {
             TarjetaSeccion(
                 titulo = "Escanear boleta",
-                subtitulo = "Saca una foto a la boleta y llenamos el monto, el vencimiento y la empresa. También puedes escribirlos abajo."
+                subtitulo = "Una foto completa monto, vencimiento y empresa automáticamente"
             ) {
                 if (imagenBoleta != null) {
                     Image(
@@ -276,7 +276,7 @@ fun RegistrarCompromisoContent(
 
             TarjetaSeccion(
                 titulo = "Empresa que cobra",
-                subtitulo = "El compromiso aparecerá con el nombre de esta empresa."
+                subtitulo = "Organización a la que se le paga"
             ) {
                 ListaDesplegable(
                     etiqueta = "Empresa *",
@@ -291,7 +291,7 @@ fun RegistrarCompromisoContent(
 
             TarjetaSeccion(
                 titulo = "Persona que debe pagar",
-                subtitulo = "Búscala por RUT. Si aún no está en PagoFlex, ingresa sus datos básicos."
+                subtitulo = "Búscala por RUT. Si no está registrada, completa sus datos."
             ) {
                 CampoTexto(
                     valor = uiState.rutPersona,
@@ -302,7 +302,7 @@ fun RegistrarCompromisoContent(
                     ayuda = uiState.personaEncontrada?.let { "Persona encontrada: $it" } ?: "Ej: 12.476.318-5"
                 )
                 if (uiState.personaNoExiste) {
-                    TarjetaMensaje(texto = "Esta persona aún no está en PagoFlex. Ingresa sus datos básicos.")
+                    TarjetaMensaje(texto = "RUT sin cuenta en PagoFlex. Completa sus datos.")
                     CampoTexto(
                         valor = uiState.nombresPersona,
                         onValorCambia = onNombresPersonaCambia,
@@ -338,7 +338,7 @@ fun RegistrarCompromisoContent(
 
             TarjetaSeccion(
                 titulo = "Compromiso",
-                subtitulo = "Queda Pendiente y la persona lo verá en su app."
+                subtitulo = "Quedará pendiente y visible para el cliente"
             ) {
                 CampoTexto(
                     valor = uiState.concepto,

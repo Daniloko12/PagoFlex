@@ -13,7 +13,6 @@ class SesionPreferencias(private val prefs: SharedPreferences) {
     companion object {
         const val NOMBRE_ARCHIVO = "sesion"
         private const val CLAVE_ID_USUARIO = "id_usuario"
-        private const val CLAVE_SIN_CONEXION = "sin_conexion"
         private const val CLAVE_ULTIMA_ACTUALIZACION = "ultima_actualizacion"
         private const val CLAVE_MODO_OSCURO = "modo_oscuro"
         private const val CLAVE_SERVIDOR = "servidor"
@@ -29,12 +28,6 @@ class SesionPreferencias(private val prefs: SharedPreferences) {
     fun borrar() {
         prefs.edit { remove(CLAVE_ID_USUARIO) }
     }
-
-    fun guardarSinConexion(sinConexion: Boolean) {
-        prefs.edit { putBoolean(CLAVE_SIN_CONEXION, sinConexion) }
-    }
-
-    fun leerSinConexion(): Boolean = prefs.getBoolean(CLAVE_SIN_CONEXION, false)
 
     fun guardarUltimaActualizacion(fechaHora: LocalDateTime) {
         prefs.edit { putString(CLAVE_ULTIMA_ACTUALIZACION, fechaHora.toString()) }

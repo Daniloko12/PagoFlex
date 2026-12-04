@@ -83,7 +83,7 @@ class PagoFlexRepositorio(
     private val _servidorDisponible = MutableStateFlow(true)
     val servidorDisponible: StateFlow<Boolean> = _servidorDisponible.asStateFlow()
 
-    private val _sinConexion = MutableStateFlow(sesion.leerSinConexion())
+    private val _sinConexion = MutableStateFlow(false)
     val sinConexion: StateFlow<Boolean> = _sinConexion.asStateFlow()
 
     private val _ultimaActualizacion = MutableStateFlow(sesion.leerUltimaActualizacion() ?: DatosAnexo9.ULTIMA_ACTUALIZACION)
@@ -177,7 +177,6 @@ class PagoFlexRepositorio(
 
     fun cambiarConexion(sinConexion: Boolean) {
         _sinConexion.value = sinConexion
-        sesion.guardarSinConexion(sinConexion)
     }
 
     fun registrarActualizacion(fechaHora: LocalDateTime) {

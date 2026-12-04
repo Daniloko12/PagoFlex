@@ -36,10 +36,8 @@ import com.example.pagoflex.model.Usuario
 import com.example.pagoflex.model.avisosProgramados
 import com.example.pagoflex.model.formatoFechaHora
 import com.example.pagoflex.notificaciones.Notificaciones
-import com.example.pagoflex.notificaciones.ProgramadorRecordatorios
 import com.example.pagoflex.permisos.Permisos
 import com.example.pagoflex.ui.components.BotonPrincipal
-import com.example.pagoflex.ui.components.BotonSecundario
 import com.example.pagoflex.ui.components.GrupoRadio
 import com.example.pagoflex.ui.components.InterruptorConTexto
 import com.example.pagoflex.ui.components.TarjetaMensaje
@@ -180,28 +178,19 @@ fun AvisosScreen(
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
-                    BotonSecundario(
-                        texto = "Probar un aviso ahora",
-                        onClick = {
-                            ProgramadorRecordatorios.probarAhora(context)
-                            scope.launch { snackbarHostState.showSnackbar("En unos segundos te llegará un aviso de prueba.") }
-                        },
-                        habilitado = activos && permitidas,
-                        modifier = Modifier.fillMaxWidth()
-                    )
                 }
             }
 
             item {
                 TarjetaSeccion(
                     titulo = "Modo sin conexión",
-                    subtitulo = "Muestra la última información guardada, como si no hubiera señal"
+                    subtitulo = "Se desactiva solo al cerrar la app"
                 ) {
                     InterruptorConTexto(
                         texto = "Simular sin conexión",
                         activado = sinConexion,
                         onCambio = onCambiarConexion,
-                        descripcion = "Los pagos quedan deshabilitados mientras esté activo"
+                        descripcion = "Los pagos se deshabilitan"
                     )
                 }
             }

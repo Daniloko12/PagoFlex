@@ -22,7 +22,6 @@ object Notificaciones {
     const val CANAL_VENCIMIENTOS = "vencimientos"
     const val CANAL_SEGURIDAD = "seguridad"
     const val ID_CODIGO = 9000
-    const val ID_SIN_AVISOS = 9001
 
     fun crearCanales(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -83,9 +82,6 @@ object Notificaciones {
         else "Recordatorio de vencimiento"
         return mostrar(context, aviso.compromiso.idCompromiso, CANAL_VENCIMIENTOS, titulo, aviso.mensaje)
     }
-
-    fun mostrarSinAvisos(context: Context): Boolean =
-        mostrar(context, ID_SIN_AVISOS, CANAL_VENCIMIENTOS, "Estás al día", "No tienes vencimientos por avisar.")
 
     fun mostrarCodigo(context: Context, codigo: String): Boolean =
         mostrar(

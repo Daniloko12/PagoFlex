@@ -3,7 +3,6 @@ package com.example.pagoflex.data
 import com.example.pagoflex.model.SERVIDOR_EMULADOR
 import com.example.pagoflex.soporte.PreferenciasEnMemoria
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,9 +33,8 @@ class SesionPreferenciasTest {
     }
 
     @Test
-    fun valoresPorDefecto_modoOscuroYConConexion() {
+    fun valoresPorDefecto_modoOscuroYSinActualizaciones() {
         assertTrue(sesion.leerModoOscuro())
-        assertFalse(sesion.leerSinConexion())
         assertNull(sesion.leerUltimaActualizacion())
     }
 

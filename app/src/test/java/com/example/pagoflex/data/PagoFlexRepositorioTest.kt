@@ -214,11 +214,13 @@ class PagoFlexRepositorioTest {
     }
 
     @Test
-    fun cambiarConexion_quedaGuardadoEnLaSesion() {
+    fun cambiarConexion_soloDuraMientrasLaAppEstaAbierta() {
         repositorio.cambiarConexion(true)
 
+        val alVolverAAbrir = escenario.repositorio()
+
         assertTrue(repositorio.sinConexion.value)
-        assertTrue(escenario.sesion.leerSinConexion())
+        assertFalse(alVolverAAbrir.sinConexion.value)
     }
 
     @Test

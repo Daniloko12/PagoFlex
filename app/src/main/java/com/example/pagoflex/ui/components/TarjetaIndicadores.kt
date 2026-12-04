@@ -21,7 +21,6 @@ import com.example.pagoflex.model.EstadoIndicadores
 import com.example.pagoflex.model.IndicadorEconomico
 import com.example.pagoflex.model.IndicadoresDelDia
 import com.example.pagoflex.model.Tendencia
-import com.example.pagoflex.model.formatoFecha
 import com.example.pagoflex.model.formatoValorIndicador
 import com.example.pagoflex.model.textoVariacion
 import com.example.pagoflex.ui.theme.Dimens
@@ -35,9 +34,11 @@ fun TarjetaIndicadores(
     onReintentar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val anio = (estado as? EstadoIndicadores.Listo)?.indicadores?.fecha?.year?.toString()
     TarjetaSeccion(
         titulo = "Indicadores económicos",
-        subtitulo = "Fuente: mindicador.cl",
+        subtitulo = "mindicador.cl",
+        esquina = anio,
         modifier = modifier
     ) {
         AnimatedContent(targetState = estado, label = "indicadores") { actual ->
@@ -49,20 +50,11 @@ fun TarjetaIndicadores(
                     CircularProgressIndicator(modifier = Modifier.size(Dimens.tamanoIcono), strokeWidth = 2.dp)
                     Text(text = "Cargando indicadores…", style = MaterialTheme.typography.bodyMedium)
                 }
-                is EstadoIndicadores.Listo -> Column(verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        actual.indicadores.disponibles.forEach { ValorIndicador(it) }
-                    }
-                    actual.indicadores.fecha?.let {
-                        Text(
-                            text = "Al ${formatoFecha(it)} · comparado con el valor anterior",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                is EstadoIndicadores.Listo -> Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    actual.indicadores.disponibles.forEach { ValorIndicador(it) }
                 }
                 is EstadoIndicadores.Error -> Column {
                     TarjetaMensaje(texto = actual.mensaje)

@@ -16,29 +16,50 @@ class IndicadoresViewModelTest {
     val corrutinas = ReglaCorrutinas()
 
     private val indicadoresDeHoy = IndicadoresDelDia(
-        fecha = LocalDate.of(2026, 12, 1),
-        uf = IndicadorEconomico("UF", 39_870.45),
-        dolar = IndicadorEconomico("Dólar", 945.12),
-        utm = IndicadorEconomico("UTM", 69_265.0)
+        fecha = LocalDate.of(2026, 12, 4),
+        uf = IndicadorEconomico("UF", 41_467.45),
+        dolar = IndicadorEconomico("Dólar", 1_026.10),
+        utm = IndicadorEconomico("UTM", 72_802.0)
     )
+
+    private val conVariacion = indicadoresDeHoy.copy(uf = indicadoresDeHoy.uf!!.copy(valorAnterior = 41_459.20))
+
+    private val sinVariacion: suspend (IndicadoresDelDia) -> IndicadoresDelDia = { it }
 
     @Test
     fun alCrearse_conRespuestaDeLaApi_quedaListoConLosTresIndicadores() {
-        val viewModel = IndicadoresViewModel { indicadoresDeHoy }
+        val viewModel = IndicadoresViewModel(obtenerIndicadores = { indicadoresDeHoy }, agregarVariacion = sinVariacion)
+
+        assertEquals(EstadoIndicadores.Listo(indicadoresDeHoy), viewModel.estado.value)
+    }
+
+    @Test
+    fun alCrearse_conVariacionDisponible_laAgregaALosValores() {
+        val viewModel = IndicadoresViewModel(obtenerIndicadores = { indicadoresDeHoy }, agregarVariacion = { conVariacion })
+
+        assertEquals(EstadoIndicadores.Listo(conVariacion), viewModel.estado.value)
+    }
+
+    @Test
+    fun alCrearse_siLaVariacionFalla_igualMuestraLosValores() {
+        val viewModel = IndicadoresViewModel(
+            obtenerIndicadores = { indicadoresDeHoy },
+            agregarVariacion = { throw IOException("Demasiadas consultas") }
+        )
 
         assertEquals(EstadoIndicadores.Listo(indicadoresDeHoy), viewModel.estado.value)
     }
 
     @Test
     fun alCrearse_sinInternet_muestraElMensajeDeError() {
-        val viewModel = IndicadoresViewModel { throw IOException("Sin internet") }
+        val viewModel = IndicadoresViewModel(obtenerIndicadores = { throw IOException("Sin internet") }, agregarVariacion = sinVariacion)
 
         assertEquals(EstadoIndicadores.Error(MENSAJE_SIN_INDICADORES), viewModel.estado.value)
     }
 
     @Test
     fun alCrearse_conRespuestaSinValores_muestraElMensajeDeError() {
-        val viewModel = IndicadoresViewModel { IndicadoresDelDia(null, null, null, null) }
+        val viewModel = IndicadoresViewModel(obtenerIndicadores = { IndicadoresDelDia(null, null, null, null) }, agregarVariacion = sinVariacion)
 
         assertEquals(EstadoIndicadores.Error(MENSAJE_SIN_INDICADORES), viewModel.estado.value)
     }
@@ -46,10 +67,13 @@ class IndicadoresViewModelTest {
     @Test
     fun cargar_despuesDeUnError_reintentaYQuedaListo() {
         var intentos = 0
-        val viewModel = IndicadoresViewModel {
-            intentos++
-            if (intentos == 1) throw IOException("Sin internet") else indicadoresDeHoy
-        }
+        val viewModel = IndicadoresViewModel(
+            obtenerIndicadores = {
+                intentos++
+                if (intentos == 1) throw IOException("Sin internet") else indicadoresDeHoy
+            },
+            agregarVariacion = sinVariacion
+        )
 
         viewModel.cargar()
 

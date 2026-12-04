@@ -27,24 +27,25 @@ class IndicadoresApiTest {
     )
 
     @Test
-    fun aIndicadores_sinSeries_muestraLosTresValoresSinVariacion() {
+    fun aIndicadores_muestraLosTresValoresConSuFechaYSinVariacion() {
         val indicadores = deHoy.aIndicadores()
 
         assertEquals(LocalDate.of(2026, 12, 4), indicadores.fecha)
         assertEquals(listOf("UF", "Dólar", "UTM"), indicadores.disponibles.map { it.nombre })
+        assertEquals(LocalDate.of(2026, 12, 1), indicadores.utm!!.fecha)
         assertNull(indicadores.uf!!.valorAnterior)
     }
 
     @Test
-    fun aIndicadores_conSerie_usaElValorAnteriorAlDeHoy() {
-        val indicadores = deHoy.aIndicadores(mapOf("uf" to serieUf))
+    fun conValoresAnteriores_conSerie_usaElValorAnteriorAlDeHoy() {
+        val indicadores = deHoy.aIndicadores().conValoresAnteriores(mapOf("uf" to serieUf))
 
         assertEquals(41_459.20, indicadores.uf!!.valorAnterior!!, 0.0)
     }
 
     @Test
-    fun aIndicadores_unaSerieQueNoLlego_dejaEseIndicadorSinVariacion() {
-        val indicadores = deHoy.aIndicadores(mapOf("uf" to serieUf, "dolar" to null))
+    fun conValoresAnteriores_unaSerieQueNoLlego_dejaEseIndicadorSinVariacion() {
+        val indicadores = deHoy.aIndicadores().conValoresAnteriores(mapOf("uf" to serieUf, "dolar" to null))
 
         val dolar = indicadores.dolar!!
         assertEquals(1_026.10, dolar.valor, 0.0)

@@ -9,7 +9,8 @@ enum class Tendencia { SUBE, BAJA, IGUAL }
 data class IndicadorEconomico(
     val nombre: String,
     val valor: Double,
-    val valorAnterior: Double? = null
+    val valorAnterior: Double? = null,
+    val fecha: LocalDate? = null
 ) {
     val variacion: Double?
         get() = valorAnterior?.takeIf { it != 0.0 }?.let { (valor - it) / it * 100 }

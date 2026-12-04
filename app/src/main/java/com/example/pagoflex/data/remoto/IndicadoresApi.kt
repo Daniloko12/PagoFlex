@@ -6,6 +6,7 @@ import com.example.pagoflex.model.IndicadoresDelDia
 import com.example.pagoflex.model.fechaIndicador
 import com.google.gson.annotations.SerializedName
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
@@ -61,26 +62,34 @@ fun SerieMindicador?.valorAnteriorA(fecha: LocalDate?): Double? {
         ?.second
 }
 
-private fun IndicadorMindicador?.aIndicador(nombreCorto: String, serie: SerieMindicador?): IndicadorEconomico? {
+private fun IndicadorMindicador?.aIndicador(nombreCorto: String): IndicadorEconomico? {
     val valor = this?.valor ?: return null
-    return IndicadorEconomico(
-        nombre = nombreCorto,
-        valor = valor,
-        valorAnterior = serie.valorAnteriorA(fechaIndicador(fecha))
-    )
+    return IndicadorEconomico(nombre = nombreCorto, valor = valor, fecha = fechaIndicador(fecha))
 }
 
-fun RespuestaMindicador.aIndicadores(series: Map<String, SerieMindicador?> = emptyMap()): IndicadoresDelDia =
+fun RespuestaMindicador.aIndicadores(): IndicadoresDelDia =
     IndicadoresDelDia(
         fecha = fechaIndicador(fecha),
-        uf = uf.aIndicador("UF", series["uf"]),
-        dolar = dolar.aIndicador("Dólar", series["dolar"]),
-        utm = utm.aIndicador("UTM", series["utm"])
+        uf = uf.aIndicador("UF"),
+        dolar = dolar.aIndicador("Dólar"),
+        utm = utm.aIndicador("UTM")
     )
+
+private fun IndicadorEconomico?.conAnterior(serie: SerieMindicador?): IndicadorEconomico? =
+    this?.let { it.copy(valorAnterior = serie.valorAnteriorA(it.fecha) ?: it.valorAnterior) }
+
+fun IndicadoresDelDia.conValoresAnteriores(series: Map<String, SerieMindicador?>): IndicadoresDelDia = copy(
+    uf = uf.conAnterior(series["uf"]),
+    dolar = dolar.conAnterior(series["dolar"]),
+    utm = utm.conAnterior(series["utm"])
+)
 
 object ServicioIndicadores {
     const val URL_BASE = "https://mindicador.cl/"
     private const val ESPERA_SERIE_MS = 8_000L
+    private const val PAUSA_ENTRE_CONSULTAS_MS = 800L
+    private const val ESPERA_REINTENTO_MS = 1_500L
+    private const val INTENTOS = 3
     private val CODIGOS = listOf("uf", "dolar", "utm")
 
     private val api: IndicadoresApi by lazy {
@@ -106,9 +115,22 @@ object ServicioIndicadores {
         null
     }
 
-    suspend fun obtener(): IndicadoresDelDia {
-        val deHoy = api.indicadores()
-        val series = CODIGOS.associateWith { serieOpcional(it) }
-        return deHoy.aIndicadores(series)
+    private suspend fun serieConReintentos(codigo: String): SerieMindicador? {
+        repeat(INTENTOS) { intento ->
+            serieOpcional(codigo)?.let { return it }
+            delay(ESPERA_REINTENTO_MS * (intento + 1))
+        }
+        return null
+    }
+
+    suspend fun obtener(): IndicadoresDelDia = api.indicadores().aIndicadores()
+
+    suspend fun conVariacion(indicadores: IndicadoresDelDia): IndicadoresDelDia {
+        val series = mutableMapOf<String, SerieMindicador?>()
+        for (codigo in CODIGOS) {
+            delay(PAUSA_ENTRE_CONSULTAS_MS)
+            series[codigo] = serieConReintentos(codigo)
+        }
+        return indicadores.conValoresAnteriores(series)
     }
 }

@@ -9,13 +9,28 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import java.io.File
 import java.io.IOException
 
-object EscanerBoleta {
-    private const val CARPETA = "boletas"
+object EscanerTexto {
+    private const val CARPETA_BOLETAS = "boletas"
+    private const val CARPETA_TARJETAS = "tarjetas"
 
-    fun nuevaUriParaFoto(context: Context): Uri {
-        val carpeta = File(context.cacheDir, CARPETA).apply { mkdirs() }
-        val archivo = File(carpeta, "boleta_${System.currentTimeMillis()}.jpg")
+    private fun nuevaUri(context: Context, carpeta: String, prefijo: String): Uri {
+        val directorio = File(context.cacheDir, carpeta).apply { mkdirs() }
+        val archivo = File(directorio, "${prefijo}_${System.currentTimeMillis()}.jpg")
         return FileProvider.getUriForFile(context, "${context.packageName}.archivos", archivo)
+    }
+
+    fun nuevaUriParaFoto(context: Context): Uri = nuevaUri(context, CARPETA_BOLETAS, "boleta")
+
+    fun nuevaUriParaTarjeta(context: Context): Uri = nuevaUri(context, CARPETA_TARJETAS, "tarjeta")
+
+    fun borrar(context: Context, uri: Uri) {
+        try {
+            context.contentResolver.delete(uri, null, null)
+        } catch (e: SecurityException) {
+            return
+        } catch (e: IllegalArgumentException) {
+            return
+        }
     }
 
     fun leerTexto(context: Context, uri: Uri, alTerminar: (String?) -> Unit) {

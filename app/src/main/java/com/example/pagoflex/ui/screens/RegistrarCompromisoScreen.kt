@@ -48,7 +48,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pagoflex.R
 import com.example.pagoflex.data.ConvertidorImagen
-import com.example.pagoflex.escaner.EscanerBoleta
+import com.example.pagoflex.escaner.EscanerTexto
 import com.example.pagoflex.model.BaseDatos
 import com.example.pagoflex.model.EmpresaCliente
 import com.example.pagoflex.model.FormularioUiState
@@ -108,7 +108,7 @@ fun RegistrarCompromisoScreen(
                 ConvertidorImagen.desdeUri(context, uri, ConvertidorImagen.LADO_BOLETA)
                     ?.let { ConvertidorImagen.aBytes(it, ConvertidorImagen.LADO_BOLETA) }
             }
-            EscanerBoleta.leerTexto(context, uri) { texto ->
+            EscanerTexto.leerTexto(context, uri) { texto ->
                 val lectura = texto?.let { leerBoleta(it, empresas, datos.fechaHoy) }
                 viewModel.onBoletaLeida(lectura, imagen, datos)
             }
@@ -123,7 +123,7 @@ fun RegistrarCompromisoScreen(
     }
 
     fun abrirCamara() {
-        val uri = EscanerBoleta.nuevaUriParaFoto(context)
+        val uri = EscanerTexto.nuevaUriParaFoto(context)
         uriFoto = uri
         try {
             lanzadorCamara.launch(uri)

@@ -1,6 +1,7 @@
 package com.example.pagoflex.viewmodel
 
 import com.example.pagoflex.model.BaseDatos
+import com.example.pagoflex.model.LecturaTarjeta
 import com.example.pagoflex.model.MarcaTarjeta
 import com.example.pagoflex.model.MedioPago
 import com.example.pagoflex.model.motivoParaNoPagar
@@ -175,5 +176,50 @@ class PagoViewModelTest {
         viewModel.onTarjetaRepetida()
 
         assertEquals("Ya tienes guardada esta tarjeta", viewModel.tarjeta.value.errorTarjeta)
+    }
+
+    @Test
+    fun tarjetaLeida_completaNumeroVencimientoYTitular() {
+        viewModel.onLeyendoTarjeta()
+
+        viewModel.onTarjetaLeida(LecturaTarjeta("5555555555554444", YearMonth.of(2029, 11), "CAMILA ROJAS"))
+
+        val estado = viewModel.tarjeta.value
+        assertEquals("5555555555554444", estado.numero)
+        assertEquals("1129", estado.vencimiento)
+        assertEquals("CAMILA ROJAS", estado.titular)
+        assertFalse(estado.leyendoTarjeta)
+        assertTrue(estado.lecturaConDatos)
+    }
+
+    @Test
+    fun tarjetaLeida_soloConNumero_conservaLoQueYaSeEscribio() {
+        viewModel.onTitularTarjetaNuevaCambia("Rosa Contreras")
+        viewModel.onVencimientoTarjetaNuevaCambia("08/28")
+
+        viewModel.onTarjetaLeida(LecturaTarjeta(numero = "4111111111111111"))
+
+        assertEquals("Rosa Contreras", viewModel.tarjeta.value.titular)
+        assertEquals("0828", viewModel.tarjeta.value.vencimiento)
+    }
+
+    @Test
+    fun tarjetaIlegible_avisaYNoBorraNada() {
+        viewModel.onNumeroTarjetaNuevaCambia("4111")
+
+        viewModel.onTarjetaLeida(null)
+
+        assertEquals("4111", viewModel.tarjeta.value.numero)
+        assertEquals("No pudimos leer la foto. Completa los datos a mano.", viewModel.tarjeta.value.mensajeLectura)
+        assertFalse(viewModel.tarjeta.value.lecturaConDatos)
+    }
+
+    @Test
+    fun tarjetaLeida_deAmericanExpress_ajustaElLargoDelCvv() {
+        viewModel.onCvvTarjetaNuevaCambia("123")
+
+        viewModel.onTarjetaLeida(LecturaTarjeta(numero = "378282246310005"))
+
+        assertEquals("123", viewModel.tarjeta.value.cvv)
     }
 }

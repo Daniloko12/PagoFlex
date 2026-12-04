@@ -5,13 +5,13 @@
     <string name="marca_titular">Todos tus pagos, en un solo lugar</string>
     <string name="marca_bajada">Revisa lo que vence, paga en un minuto y guarda tus comprobantes.</string>
     <string name="titulo_ingreso">Iniciar sesión</string>
-    <string name="texto_ingreso">Ingresa con el correo y la contraseña de tu cuenta. La app reconoce si eres usuario o administrador.</string>
+    <string name="texto_ingreso">Ingresa con el correo y la contraseña de tu cuenta. La app reconoce tu rol y abre tu pantalla.</string>
     <string name="campo_correo">Correo electrónico</string>
     <string name="ayuda_correo">Ej: nombre@gmail.com</string>
     <string name="campo_clave">Contraseña</string>
     <string name="ayuda_clave">Distingue mayúsculas de minúsculas</string>
     <string name="btn_ingresar">Ingresar</string>
-    <string name="btn_recuperar_clave">¿Olvidaste tu contraseña? Recupérala aquí</string>
+    <string name="btn_recuperar_clave">¿Olvidaste tu contraseña?</string>
     <string name="titulo_recuperar_clave">Recuperar contraseña</string>
     <string name="texto_sin_cuenta">¿No tienes cuenta?</string>
     <string name="btn_crear_cuenta">Crear cuenta</string>

@@ -40,14 +40,3 @@ fun temaPorNombre(nombre: String?): TemaColor? = TemaColor.entries.firstOrNull {
 fun aparienciaPorNombre(nombre: String?): Apariencia? = Apariencia.entries.firstOrNull { it.name == nombre }
 
 fun tamanoLetraPorNombre(nombre: String?): TamanoLetra? = TamanoLetra.entries.firstOrNull { it.name == nombre }
-
-object AcercaDePagoFlex {
-    val equipo = listOf("José Veliz", "Danilo Poblete")
-    const val ASIGNATURA = "DSY1105 Desarrollo de Aplicaciones Móviles"
-    const val INSTITUCION = "Duoc UC"
-    const val ANIO = 2026
-
-    fun textoVersion(version: String?): String = version?.takeIf { it.isNotBlank() }?.let { "Versión $it" } ?: "Versión sin datos"
-
-    val textoEquipo: String get() = equipo.joinToString(" y ")
-}

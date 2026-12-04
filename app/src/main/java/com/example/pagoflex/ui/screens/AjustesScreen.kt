@@ -1,7 +1,5 @@
 package com.example.pagoflex.ui.screens
 
-import android.content.Context
-import android.content.pm.PackageManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -41,13 +38,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.pagoflex.R
-import com.example.pagoflex.model.AcercaDePagoFlex
 import com.example.pagoflex.model.AjustesApp
 import com.example.pagoflex.model.Apariencia
 import com.example.pagoflex.model.TamanoLetra
 import com.example.pagoflex.model.TemaColor
 import com.example.pagoflex.ui.components.BotonSecundario
-import com.example.pagoflex.ui.components.FilaDato
 import com.example.pagoflex.ui.components.GrupoRadio
 import com.example.pagoflex.ui.components.SelectorSegmentado
 import com.example.pagoflex.ui.components.TarjetaSeccion
@@ -66,8 +61,6 @@ fun AjustesScreen(
     menu: MenuSesion = MenuSesion(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
-    val context = LocalContext.current
-    val version = remember { versionDeLaApp(context) }
     var confirmarRestablecer by remember { mutableStateOf(false) }
 
     if (confirmarRestablecer) {
@@ -98,7 +91,6 @@ fun AjustesScreen(
         AjustesContent(
             ajustes = ajustes,
             modoOscuro = modoOscuro,
-            version = version,
             onCambiarTema = onCambiarTema,
             onCambiarApariencia = onCambiarApariencia,
             onCambiarTamanoLetra = onCambiarTamanoLetra,
@@ -114,7 +106,6 @@ fun AjustesScreen(
 fun AjustesContent(
     ajustes: AjustesApp,
     modoOscuro: Boolean,
-    version: String?,
     onCambiarTema: (TemaColor) -> Unit,
     onCambiarApariencia: (Apariencia) -> Unit,
     onCambiarTamanoLetra: (TamanoLetra) -> Unit,
@@ -184,17 +175,6 @@ fun AjustesContent(
                 )
             }
         }
-
-        item {
-            TarjetaSeccion(
-                titulo = "Acerca de PagoFlex",
-                subtitulo = AcercaDePagoFlex.textoVersion(version)
-            ) {
-                FilaDato("Equipo", AcercaDePagoFlex.textoEquipo)
-                FilaDato("Asignatura", AcercaDePagoFlex.ASIGNATURA)
-                FilaDato("Institución", "${AcercaDePagoFlex.INSTITUCION} · ${AcercaDePagoFlex.ANIO}")
-            }
-        }
     }
 }
 
@@ -246,12 +226,6 @@ private fun OpcionTema(
     }
 }
 
-private fun versionDeLaApp(context: Context): String? = try {
-    context.packageManager.getPackageInfo(context.packageName, 0).versionName
-} catch (e: PackageManager.NameNotFoundException) {
-    null
-}
-
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun AjustesPreview() {
@@ -259,7 +233,6 @@ private fun AjustesPreview() {
         AjustesContent(
             ajustes = AjustesApp(tema = TemaColor.OCEANO, apariencia = Apariencia.CLARO),
             modoOscuro = false,
-            version = "1.0",
             onCambiarTema = {},
             onCambiarApariencia = {},
             onCambiarTamanoLetra = {},

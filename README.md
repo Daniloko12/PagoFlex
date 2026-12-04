@@ -40,7 +40,7 @@ Todas las cuentas de prueba usan la contraseña `Pago#2026`. Un cliente no puede
 - Foto de perfil desde cámara o galería y foto de la boleta al registrar un compromiso. Las imágenes se guardan en el servidor y la base de datos solo guarda su URL.
 - Lectura automática del monto, la fecha y la empresa desde la foto de la boleta.
 - Escaneo de tarjetas con la cámara: completa el número, el vencimiento y el titular. La lectura se hace en el teléfono y la foto se borra al terminar.
-- Ajustes: 5 temas de color (Esmeralda, Océano, Lavanda, Grafito y Frambuesa), apariencia clara, oscura o según el teléfono, letra normal o grande, restablecer ajustes y datos de la app.
+- Ajustes: 5 temas de color (Esmeralda, Océano, Lavanda, Grafito y Frambuesa), apariencia clara, oscura o según el teléfono, letra normal o grande y restablecer ajustes.
 - Indicadores económicos (UF, dólar y UTM) desde la API pública mindicador.cl, con su variación respecto del valor anterior: ▲ en verde si sube y ▼ en rojo si baja.
 - Recordatorios de vencimiento con notificaciones y modo sin conexión.
 - Persistencia local con SharedPreferences: sesión, servidor elegido, tema, apariencia, tamaño de letra y última sincronización.

@@ -79,20 +79,4 @@ class AjustesTest {
         assertNull(aparienciaPorNombre(null))
         assertNull(tamanoLetraPorNombre("ENORME"))
     }
-
-    @Test
-    fun textoVersion_conVersion_laMuestra() {
-        assertEquals("Versión 1.0", AcercaDePagoFlex.textoVersion("1.0"))
-    }
-
-    @Test
-    fun textoVersion_sinVersion_loIndica() {
-        assertEquals("Versión sin datos", AcercaDePagoFlex.textoVersion(null))
-        assertEquals("Versión sin datos", AcercaDePagoFlex.textoVersion(" "))
-    }
-
-    @Test
-    fun textoEquipo_nombraALosDosIntegrantes() {
-        assertEquals("José Veliz y Danilo Poblete", AcercaDePagoFlex.textoEquipo)
-    }
 }

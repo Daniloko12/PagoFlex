@@ -195,9 +195,7 @@ class PagoFlexViewModel(
             diasAnticipacion = 3
         )
         val registro = movimientoCuenta(TipoMovimiento.CUENTA_CREADA, usuario.idUsuario, usuario.idUsuario, fecha, "Creaste tu cuenta desde la app")
-        repositorio.registrarUsuario(usuario, nueva.clave, registro)?.let { return it }
-        repositorio.iniciarSesion(this.datos.value.usuarioPorId(usuario.idUsuario) ?: usuario)
-        return null
+        return repositorio.registrarUsuario(usuario, nueva.clave, registro)
     }
 
     private fun cuentaActivaPara(datosRecuperacion: DatosRecuperacion): Usuario? =

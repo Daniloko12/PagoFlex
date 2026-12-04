@@ -82,6 +82,7 @@ fun IngresoScreen(
     snackbarHostState: SnackbarHostState,
     servidor: String = SERVIDOR_EMULADOR,
     onCambiarServidor: (String) -> Unit = {},
+    mensajeExito: String? = null,
     viewModel: CuentaViewModel = viewModel()
 ) {
     val uiState by viewModel.ingreso.collectAsStateWithLifecycle()
@@ -103,7 +104,8 @@ fun IngresoScreen(
         onCambiarModo = onCambiarModo,
         snackbarHostState = snackbarHostState,
         servidor = servidor,
-        onCambiarServidor = onCambiarServidor
+        onCambiarServidor = onCambiarServidor,
+        mensajeExito = mensajeExito
     )
 }
 
@@ -120,7 +122,8 @@ fun IngresoContent(
     onCambiarModo: (Boolean) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     servidor: String = SERVIDOR_EMULADOR,
-    onCambiarServidor: (String) -> Unit = {}
+    onCambiarServidor: (String) -> Unit = {},
+    mensajeExito: String? = null
 ) {
     var confirmarRestablecer by remember { mutableStateOf(false) }
     var cambiarServidor by remember { mutableStateOf(false) }
@@ -191,6 +194,8 @@ fun IngresoContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+
+                    MensajeAnimado(texto = mensajeExito.takeIf { uiState.errorIngreso == null }, exito = true)
 
                     Surface(
                         modifier = Modifier.fillMaxWidth(),

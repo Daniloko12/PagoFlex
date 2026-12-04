@@ -4,9 +4,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -104,6 +107,7 @@ fun AppNavegacion(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var mensajeIngreso by rememberSaveable { mutableStateOf<String?>(null) }
     val textoSesionCerrada = stringResource(R.string.snackbar_sesion_cerrada)
     val textoDatosRestablecidos = stringResource(R.string.snackbar_datos_restablecidos)
     val textoFotoActualizada = stringResource(R.string.snackbar_foto_actualizada)
@@ -188,6 +192,7 @@ fun AppNavegacion(
                     val error = pagoFlexViewModel.iniciarSesion(credenciales)
                     val usuario = pagoFlexViewModel.usuarioActual.value
                     if (error == null && usuario != null) {
+                        mensajeIngreso = null
                         navController.navigate(rutaInicialDe(usuario.rol).ruta) {
                             popUpTo(Ruta.Ingreso.ruta) { inclusive = true }
                         }
@@ -198,13 +203,17 @@ fun AppNavegacion(
                 onRestablecer = {
                     scope.launch { avisar(pagoFlexViewModel.restablecerDatos() ?: textoDatosRestablecidos) }
                 },
-                onCrearCuenta = { navController.navigate(Ruta.Registro.ruta) },
+                onCrearCuenta = {
+                    mensajeIngreso = null
+                    navController.navigate(Ruta.Registro.ruta)
+                },
                 onRecuperarClave = { navController.navigate(Ruta.RecuperarClave.ruta) },
                 modoOscuro = modoOscuro,
                 onCambiarModo = pagoFlexViewModel::cambiarModoOscuro,
                 snackbarHostState = snackbarHostState,
                 servidor = servidor,
-                onCambiarServidor = pagoFlexViewModel::cambiarServidor
+                onCambiarServidor = pagoFlexViewModel::cambiarServidor,
+                mensajeExito = mensajeIngreso
             )
         }
 
@@ -214,10 +223,10 @@ fun AppNavegacion(
                 onCuentaValida = { nueva ->
                     val error = pagoFlexViewModel.crearCuenta(nueva)
                     if (error == null) {
-                        navController.navigate(Ruta.Inicio.ruta) {
-                            popUpTo(Ruta.Ingreso.ruta) { inclusive = true }
+                        mensajeIngreso = "Cuenta creada con éxito. Ingresa con tu correo y contraseña."
+                        if (!navController.popBackStack(Ruta.Ingreso.ruta, inclusive = false)) {
+                            navController.navigate(Ruta.Ingreso.ruta)
                         }
-                        avisar("Cuenta creada. Hola, ${nueva.nombres.substringBefore(" ")}.")
                     }
                     error
                 },

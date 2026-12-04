@@ -130,7 +130,7 @@ class PagoFlexViewModelSesionTest {
     }
 
     @Test
-    fun crearCuenta_valida_registraUnUsuarioFinalYAbreSuSesion() = runTest {
+    fun crearCuenta_valida_registraUnUsuarioFinalSinAbrirSesion() = runTest {
         val viewModel = sinSesion.abrirApp()
 
         val error = viewModel.crearCuenta(NuevaCuenta("111111111", "Elena", "Rivas Soto", "erivas@gmail.com", "+56 9 1234 5678", "Nueva#2027"))
@@ -140,7 +140,7 @@ class PagoFlexViewModelSesionTest {
         assertEquals("11.111.111-1", registro.usuario.rut)
         assertEquals(Rol.USUARIO_FINAL, registro.usuario.rol)
         assertEquals(TipoMovimiento.CUENTA_CREADA, registro.movimientos.single().tipo)
-        assertEquals("erivas@gmail.com", viewModel.usuarioActual.value?.correo)
+        assertNull(viewModel.usuarioActual.value)
     }
 
     @Test

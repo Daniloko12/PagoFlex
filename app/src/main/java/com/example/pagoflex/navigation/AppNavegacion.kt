@@ -1,5 +1,6 @@
 package com.example.pagoflex.navigation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +51,7 @@ import com.example.pagoflex.model.usuarioPorId
 import com.example.pagoflex.model.vistaPara
 import com.example.pagoflex.notificaciones.ProgramadorRecordatorios
 import com.example.pagoflex.ui.screens.AgregarTarjetaScreen
+import com.example.pagoflex.ui.screens.AjustesScreen
 import com.example.pagoflex.ui.screens.AvanceScreen
 import com.example.pagoflex.ui.screens.AvisosScreen
 import com.example.pagoflex.ui.screens.CambiarClaveScreen
@@ -99,7 +101,8 @@ fun AppNavegacion(
     val usuarioActual by pagoFlexViewModel.usuarioActual.collectAsStateWithLifecycle()
     val sinConexion by pagoFlexViewModel.sinConexion.collectAsStateWithLifecycle()
     val ultimaActualizacion by pagoFlexViewModel.ultimaActualizacion.collectAsStateWithLifecycle()
-    val modoOscuro by pagoFlexViewModel.modoOscuro.collectAsStateWithLifecycle()
+    val ajustes by pagoFlexViewModel.ajustes.collectAsStateWithLifecycle()
+    val modoOscuro = ajustes.usaModoOscuro(isSystemInDarkTheme())
     val busqueda by pagoFlexViewModel.busqueda.collectAsStateWithLifecycle()
     val compromisosEncontrados by pagoFlexViewModel.compromisosEncontrados.collectAsStateWithLifecycle()
     val cargaInicial by pagoFlexViewModel.cargaInicial.collectAsStateWithLifecycle()
@@ -542,6 +545,23 @@ fun AppNavegacion(
             )
         }
 
+        composable(Ruta.Ajustes.ruta) {
+            usuarioActual ?: return@composable
+            AjustesScreen(
+                ajustes = ajustes,
+                modoOscuro = modoOscuro,
+                onCambiarTema = pagoFlexViewModel::cambiarTema,
+                onCambiarApariencia = pagoFlexViewModel::cambiarApariencia,
+                onCambiarTamanoLetra = pagoFlexViewModel::cambiarTamanoLetra,
+                onRestablecer = {
+                    pagoFlexViewModel.restablecerAjustes()
+                    avisar("Ajustes restablecidos.")
+                },
+                menu = menuEn(Ruta.Ajustes),
+                snackbarHostState = snackbarHostState
+            )
+        }
+
         composable(Ruta.Panel.ruta) {
             val admin = usuarioActual?.takeIf { it.rol == Rol.ADMINISTRADOR } ?: return@composable
             PanelScreen(
@@ -885,7 +905,8 @@ private fun opcionesMenu(rol: Rol): List<OpcionMenu> = when (rol) {
         OpcionMenu(Ruta.Avance.ruta, R.string.menu_avance, R.drawable.ic_estrella),
         OpcionMenu(Ruta.Tarjetas.ruta, R.string.menu_tarjetas, R.drawable.ic_tarjeta),
         OpcionMenu(Ruta.Avisos.ruta, R.string.menu_avisos, R.drawable.ic_campana),
-        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona)
+        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona),
+        OpcionMenu(Ruta.Ajustes.ruta, R.string.menu_ajustes, R.drawable.ic_ajustes)
     )
     Rol.ADMINISTRADOR -> listOf(
         OpcionMenu(Ruta.Panel.ruta, R.string.menu_panel, R.drawable.ic_inicio),
@@ -895,17 +916,20 @@ private fun opcionesMenu(rol: Rol): List<OpcionMenu> = when (rol) {
         OpcionMenu(Ruta.Reportes.ruta, R.string.menu_reportes, R.drawable.ic_reporte),
         OpcionMenu(Ruta.Recomendaciones.ruta, R.string.menu_recomendaciones, R.drawable.ic_recomendar),
         OpcionMenu(Ruta.Movimientos.ruta, R.string.menu_movimientos, R.drawable.ic_historial),
-        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona)
+        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona),
+        OpcionMenu(Ruta.Ajustes.ruta, R.string.menu_ajustes, R.drawable.ic_ajustes)
     )
     Rol.EMPRESA -> listOf(
         OpcionMenu(Ruta.CompromisosEmpresa.ruta, R.string.menu_compromisos, R.drawable.ic_lista),
         OpcionMenu(Ruta.Cobranza.ruta, R.string.menu_cobranza, R.drawable.ic_grafico),
-        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona)
+        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona),
+        OpcionMenu(Ruta.Ajustes.ruta, R.string.menu_ajustes, R.drawable.ic_ajustes)
     )
     Rol.SOPORTE -> listOf(
         OpcionMenu(Ruta.Reportes.ruta, R.string.menu_reportes, R.drawable.ic_reporte),
         OpcionMenu(Ruta.Recomendaciones.ruta, R.string.menu_recomendaciones, R.drawable.ic_recomendar),
         OpcionMenu(Ruta.CompromisosEmpresa.ruta, R.string.menu_compromisos, R.drawable.ic_lista),
-        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona)
+        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona),
+        OpcionMenu(Ruta.Ajustes.ruta, R.string.menu_ajustes, R.drawable.ic_ajustes)
     )
 }

@@ -1,8 +1,13 @@
 package com.example.pagoflex.data
 
+import com.example.pagoflex.model.AjustesApp
+import com.example.pagoflex.model.Apariencia
 import com.example.pagoflex.model.SERVIDOR_EMULADOR
+import com.example.pagoflex.model.TamanoLetra
+import com.example.pagoflex.model.TemaColor
 import com.example.pagoflex.soporte.PreferenciasEnMemoria
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,9 +38,50 @@ class SesionPreferenciasTest {
     }
 
     @Test
-    fun valoresPorDefecto_modoOscuroYSinActualizaciones() {
-        assertTrue(sesion.leerModoOscuro())
+    fun valoresPorDefecto_ajustesPredeterminadosYSinActualizaciones() {
+        assertEquals(AjustesApp(), sesion.leerAjustes())
         assertNull(sesion.leerUltimaActualizacion())
+    }
+
+    @Test
+    fun guardarAjustes_luegoLeer_devuelveLosMismosAjustes() {
+        val ajustes = AjustesApp(TemaColor.LAVANDA, Apariencia.SISTEMA, TamanoLetra.GRANDE)
+
+        sesion.guardarAjustes(ajustes)
+
+        assertEquals(ajustes, sesion.leerAjustes())
+    }
+
+    @Test
+    fun leerAjustes_conModoClaroGuardadoPorLaVersionAnterior_usaAparienciaClara() {
+        val prefs = PreferenciasEnMemoria()
+        prefs.edit().putBoolean("modo_oscuro", false).apply()
+
+        val ajustes = SesionPreferencias(prefs).leerAjustes()
+
+        assertEquals(Apariencia.CLARO, ajustes.apariencia)
+    }
+
+    @Test
+    fun leerAjustes_conValoresDesconocidos_usaLosPredeterminados() {
+        val prefs = PreferenciasEnMemoria()
+        prefs.edit().putString("tema", "NARANJA").putString("apariencia", "").putString("tamano_letra", "ENORME").apply()
+
+        val ajustes = SesionPreferencias(prefs).leerAjustes()
+
+        assertEquals(AjustesApp(), ajustes)
+    }
+
+    @Test
+    fun guardarAjustes_reemplazaElModoOscuroDeLaVersionAnterior() {
+        val prefs = PreferenciasEnMemoria()
+        prefs.edit().putBoolean("modo_oscuro", false).apply()
+        val sesionAnterior = SesionPreferencias(prefs)
+
+        sesionAnterior.guardarAjustes(AjustesApp(apariencia = Apariencia.OSCURO))
+
+        assertFalse(prefs.contains("modo_oscuro"))
+        assertEquals(Apariencia.OSCURO, sesionAnterior.leerAjustes().apariencia)
     }
 
     @Test

@@ -5,9 +5,13 @@ import com.example.pagoflex.data.remoto.Ingreso
 import com.example.pagoflex.data.remoto.MENSAJE_SIN_SERVIDOR
 import com.example.pagoflex.data.remoto.RegistroCompromiso
 import com.example.pagoflex.data.remoto.RegistroUsuario
+import com.example.pagoflex.model.AjustesApp
+import com.example.pagoflex.model.Apariencia
 import com.example.pagoflex.model.BaseDatos
 import com.example.pagoflex.model.CLAVE_DE_PRUEBA
 import com.example.pagoflex.model.DatosAnexo9
+import com.example.pagoflex.model.TamanoLetra
+import com.example.pagoflex.model.TemaColor
 import com.example.pagoflex.model.TipoMovimiento
 import com.example.pagoflex.model.compromisoPorId
 import com.example.pagoflex.model.movimientoCuenta
@@ -17,6 +21,8 @@ import com.example.pagoflex.soporte.Compromisos
 import com.example.pagoflex.soporte.Empresas
 import com.example.pagoflex.soporte.Escenario
 import com.example.pagoflex.soporte.Personas
+import java.io.IOException
+import java.time.LocalDateTime
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -24,8 +30,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
-import java.time.LocalDateTime
 
 class PagoFlexRepositorioTest {
     private val escenario = Escenario()
@@ -206,11 +210,13 @@ class PagoFlexRepositorioTest {
     }
 
     @Test
-    fun cambiarModoOscuro_quedaGuardadoEnLaSesion() {
-        repositorio.cambiarModoOscuro(false)
+    fun guardarAjustes_quedanGuardadosEnLaSesion() {
+        val ajustes = AjustesApp(TemaColor.OCEANO, Apariencia.CLARO, TamanoLetra.GRANDE)
 
-        assertFalse(repositorio.modoOscuro.value)
-        assertFalse(escenario.sesion.leerModoOscuro())
+        repositorio.guardarAjustes(ajustes)
+
+        assertEquals(ajustes, repositorio.ajustes.value)
+        assertEquals(ajustes, escenario.sesion.leerAjustes())
     }
 
     @Test

@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -23,7 +24,8 @@ class MainActivity : ComponentActivity() {
         Notificaciones.crearCanales(this)
         setContent {
             val pagoFlexViewModel: PagoFlexViewModel = viewModel(factory = PagoFlexViewModel.Factory)
-            val modoOscuro by pagoFlexViewModel.modoOscuro.collectAsStateWithLifecycle()
+            val ajustes by pagoFlexViewModel.ajustes.collectAsStateWithLifecycle()
+            val modoOscuro = ajustes.usaModoOscuro(isSystemInDarkTheme())
 
             DisposableEffect(modoOscuro) {
                 val estilo = if (modoOscuro) SystemBarStyle.dark(Color.TRANSPARENT)
@@ -32,7 +34,7 @@ class MainActivity : ComponentActivity() {
                 onDispose { }
             }
 
-            PagoFlexTheme(modoOscuro = modoOscuro) {
+            PagoFlexTheme(modoOscuro = modoOscuro, tema = ajustes.tema, escalaLetra = ajustes.tamanoLetra.escala) {
                 AppNavegacion(pagoFlexViewModel)
             }
         }

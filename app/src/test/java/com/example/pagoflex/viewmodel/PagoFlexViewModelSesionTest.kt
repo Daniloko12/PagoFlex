@@ -7,6 +7,8 @@ import com.example.pagoflex.data.remoto.RecuperacionClave
 import com.example.pagoflex.data.remoto.RegistroUsuario
 import com.example.pagoflex.data.remoto.ResultadoVerificacion
 import com.example.pagoflex.data.remoto.SolicitudCodigo
+import com.example.pagoflex.model.AjustesApp
+import com.example.pagoflex.model.Apariencia
 import com.example.pagoflex.model.CLAVE_DE_PRUEBA
 import com.example.pagoflex.model.CambioClave
 import com.example.pagoflex.model.ClaveRecuperada
@@ -18,6 +20,8 @@ import com.example.pagoflex.model.NuevaCuenta
 import com.example.pagoflex.model.ResultadoCodigo
 import com.example.pagoflex.model.Rol
 import com.example.pagoflex.model.SERVIDOR_EMULADOR
+import com.example.pagoflex.model.TamanoLetra
+import com.example.pagoflex.model.TemaColor
 import com.example.pagoflex.model.TipoMovimiento
 import com.example.pagoflex.model.usuarioPorId
 import com.example.pagoflex.soporte.Escenario
@@ -294,12 +298,51 @@ class PagoFlexViewModelSesionTest {
     }
 
     @Test
-    fun cambiarModoOscuro_quedaGuardado() {
+    fun cambiarModoOscuro_false_dejaLaAparienciaClara() {
         val viewModel = sinSesion.abrirApp()
 
         viewModel.cambiarModoOscuro(false)
 
-        assertFalse(viewModel.modoOscuro.value)
+        assertEquals(Apariencia.CLARO, viewModel.ajustes.value.apariencia)
+    }
+
+    @Test
+    fun cambiarTema_cambiaSoloElTema() {
+        val viewModel = sinSesion.abrirApp()
+
+        viewModel.cambiarTema(TemaColor.GRAFITO)
+
+        assertEquals(AjustesApp(tema = TemaColor.GRAFITO), viewModel.ajustes.value)
+    }
+
+    @Test
+    fun cambiarApariencia_segunElTelefono_quedaGuardada() {
+        val viewModel = sinSesion.abrirApp()
+
+        viewModel.cambiarApariencia(Apariencia.SISTEMA)
+
+        assertEquals(Apariencia.SISTEMA, sinSesion.sesion.leerAjustes().apariencia)
+    }
+
+    @Test
+    fun cambiarTamanoLetra_grande_quedaGuardado() {
+        val viewModel = sinSesion.abrirApp()
+
+        viewModel.cambiarTamanoLetra(TamanoLetra.GRANDE)
+
+        assertEquals(TamanoLetra.GRANDE, viewModel.ajustes.value.tamanoLetra)
+    }
+
+    @Test
+    fun restablecerAjustes_vuelveALosPredeterminados() {
+        val viewModel = sinSesion.abrirApp()
+        viewModel.cambiarTema(TemaColor.FRAMBUESA)
+        viewModel.cambiarApariencia(Apariencia.CLARO)
+        viewModel.cambiarTamanoLetra(TamanoLetra.GRANDE)
+
+        viewModel.restablecerAjustes()
+
+        assertTrue(viewModel.ajustes.value.sonPredeterminados)
     }
 
     @Test

@@ -14,6 +14,7 @@ sealed class Ruta(val ruta: String) {
     data object Tarjetas : Ruta("tarjetas")
     data object AgregarTarjeta : Ruta("agregar-tarjeta")
     data object Avisos : Ruta("avisos")
+    data object Ajustes : Ruta("ajustes")
     data object Recomendar : Ruta("recomendar")
 
     data object DetalleCompromiso : Ruta("compromiso/{idCompromiso}") {

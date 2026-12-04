@@ -28,6 +28,7 @@ import com.example.pagoflex.data.remoto.VerificacionCodigo
 import com.example.pagoflex.data.remoto.cargarDatosDelServidor
 import com.example.pagoflex.data.remoto.descargarArchivo
 import com.example.pagoflex.data.remoto.mensajeDeError
+import com.example.pagoflex.model.AjustesApp
 import com.example.pagoflex.model.Anulacion
 import com.example.pagoflex.model.BaseDatos
 import com.example.pagoflex.model.CLAVE_DE_PRUEBA
@@ -89,8 +90,8 @@ class PagoFlexRepositorio(
     private val _ultimaActualizacion = MutableStateFlow(sesion.leerUltimaActualizacion() ?: DatosAnexo9.ULTIMA_ACTUALIZACION)
     val ultimaActualizacion: StateFlow<LocalDateTime> = _ultimaActualizacion.asStateFlow()
 
-    private val _modoOscuro = MutableStateFlow(sesion.leerModoOscuro())
-    val modoOscuro: StateFlow<Boolean> = _modoOscuro.asStateFlow()
+    private val _ajustes = MutableStateFlow(sesion.leerAjustes())
+    val ajustes: StateFlow<AjustesApp> = _ajustes.asStateFlow()
 
     private val _busqueda = MutableStateFlow("")
     val busqueda: StateFlow<String> = _busqueda.asStateFlow()
@@ -170,9 +171,9 @@ class PagoFlexRepositorio(
         else emptyList()
     }
 
-    fun cambiarModoOscuro(oscuro: Boolean) {
-        _modoOscuro.value = oscuro
-        sesion.guardarModoOscuro(oscuro)
+    fun guardarAjustes(ajustes: AjustesApp) {
+        _ajustes.value = ajustes
+        sesion.guardarAjustes(ajustes)
     }
 
     fun cambiarConexion(sinConexion: Boolean) {

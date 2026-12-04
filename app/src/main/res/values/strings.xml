@@ -32,6 +32,7 @@
     <string name="titulo_historial">Historial de pagos y movimientos</string>
     <string name="titulo_avance">Mi avance</string>
     <string name="titulo_avisos">Avisos</string>
+    <string name="titulo_ajustes">Ajustes</string>
     <string name="canal_vencimientos">Vencimientos</string>
     <string name="canal_vencimientos_descripcion">Recordatorios de tus compromisos por vencer</string>
     <string name="canal_seguridad">Seguridad de la cuenta</string>
@@ -74,7 +75,7 @@
     <string name="menu_cobranza">Cobranza</string>
     <string name="menu_perfil">Mi perfil</string>
     <string name="menu_panel">Panel</string>
-    <string name="menu_modo_oscuro">Modo oscuro</string>
+    <string name="menu_ajustes">Ajustes</string>
     <string name="menu_cerrar_sesion">Cerrar sesión</string>
 
     <string name="dialogo_titulo">¿Cerrar sesión?</string>

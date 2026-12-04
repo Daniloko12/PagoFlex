@@ -31,7 +31,6 @@ import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDrawerState
@@ -133,14 +132,6 @@ fun PantallaPrincipal(
                 }
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = Dimens.espacioChico))
-                NavigationDrawerItem(
-                    icon = { Icon(painterResource(R.drawable.ic_luna), contentDescription = null) },
-                    label = { Text(stringResource(R.string.menu_modo_oscuro)) },
-                    selected = false,
-                    onClick = { menu.onCambiarModo(!menu.modoOscuro) },
-                    badge = { Switch(checked = menu.modoOscuro, onCheckedChange = null) },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                )
                 NavigationDrawerItem(
                     icon = { Icon(painterResource(R.drawable.ic_salir), contentDescription = null) },
                     label = { Text(stringResource(R.string.menu_cerrar_sesion)) },

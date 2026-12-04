@@ -12,7 +12,9 @@ import com.example.pagoflex.data.ConvertidorImagen
 import com.example.pagoflex.data.EstadoCarga
 import com.example.pagoflex.data.PagoFlexRepositorio
 import com.example.pagoflex.model.Accion
+import com.example.pagoflex.model.AjustesApp
 import com.example.pagoflex.model.Anulacion
+import com.example.pagoflex.model.Apariencia
 import com.example.pagoflex.model.BaseDatos
 import com.example.pagoflex.model.CLAVE_DE_PRUEBA
 import com.example.pagoflex.model.CambioClave
@@ -44,12 +46,15 @@ import com.example.pagoflex.model.ResultadoPago
 import com.example.pagoflex.model.Rol
 import com.example.pagoflex.model.SolicitudPago
 import com.example.pagoflex.model.SolicitudReporte
+import com.example.pagoflex.model.TamanoLetra
 import com.example.pagoflex.model.Tarjeta
 import com.example.pagoflex.model.TarjetaNueva
+import com.example.pagoflex.model.TemaColor
 import com.example.pagoflex.model.TipoMovimiento
 import com.example.pagoflex.model.Usuario
 import com.example.pagoflex.model.UsuarioReconocimiento
 import com.example.pagoflex.model.actualizarVencimientos
+import com.example.pagoflex.model.aparienciaPara
 import com.example.pagoflex.model.cambiosDeUsuario
 import com.example.pagoflex.model.claveValida
 import com.example.pagoflex.model.compromisoPorId
@@ -141,7 +146,7 @@ class PagoFlexViewModel(
         combine(repositorio.ultimaActualizacion, sincronizacionAutomatica) { fecha, _ -> fecha }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), repositorio.ultimaActualizacion.value)
 
-    val modoOscuro: StateFlow<Boolean> = repositorio.modoOscuro
+    val ajustes: StateFlow<AjustesApp> = repositorio.ajustes
 
     val busqueda: StateFlow<String> = repositorio.busqueda
 
@@ -262,7 +267,23 @@ class PagoFlexViewModel(
     }
 
     fun cambiarModoOscuro(oscuro: Boolean) {
-        repositorio.cambiarModoOscuro(oscuro)
+        cambiarApariencia(aparienciaPara(oscuro))
+    }
+
+    fun cambiarTema(tema: TemaColor) {
+        repositorio.guardarAjustes(ajustes.value.copy(tema = tema))
+    }
+
+    fun cambiarApariencia(apariencia: Apariencia) {
+        repositorio.guardarAjustes(ajustes.value.copy(apariencia = apariencia))
+    }
+
+    fun cambiarTamanoLetra(tamano: TamanoLetra) {
+        repositorio.guardarAjustes(ajustes.value.copy(tamanoLetra = tamano))
+    }
+
+    fun restablecerAjustes() {
+        repositorio.guardarAjustes(AjustesApp())
     }
 
     fun cerrarSesion() {

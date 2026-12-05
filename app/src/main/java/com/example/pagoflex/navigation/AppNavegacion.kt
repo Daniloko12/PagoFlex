@@ -1,12 +1,16 @@
 package com.example.pagoflex.navigation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +39,8 @@ import com.example.pagoflex.model.nombreCompleto
 import com.example.pagoflex.model.pagoPorComprobante
 import com.example.pagoflex.model.primerNombre
 import com.example.pagoflex.model.puede
+import com.example.pagoflex.model.puedeVerCompromiso
+import com.example.pagoflex.model.puedeVerCompromisosDeEmpresas
 import com.example.pagoflex.model.recomendacionPorId
 import com.example.pagoflex.model.recomendacionesDe
 import com.example.pagoflex.model.reporteActivoDe
@@ -42,9 +48,10 @@ import com.example.pagoflex.model.reportePorId
 import com.example.pagoflex.model.textoTarjeta
 import com.example.pagoflex.model.usuarioDeReporte
 import com.example.pagoflex.model.usuarioPorId
+import com.example.pagoflex.model.vistaPara
 import com.example.pagoflex.notificaciones.ProgramadorRecordatorios
-import com.example.pagoflex.ui.screens.AgregarPagoScreen
 import com.example.pagoflex.ui.screens.AgregarTarjetaScreen
+import com.example.pagoflex.ui.screens.AjustesScreen
 import com.example.pagoflex.ui.screens.AvanceScreen
 import com.example.pagoflex.ui.screens.AvisosScreen
 import com.example.pagoflex.ui.screens.CambiarClaveScreen
@@ -80,6 +87,7 @@ import com.example.pagoflex.ui.screens.ReportesScreen
 import com.example.pagoflex.ui.screens.TarjetasScreen
 import com.example.pagoflex.ui.screens.detalleSesion
 import com.example.pagoflex.ui.screens.nombreCorto
+import com.example.pagoflex.viewmodel.IndicadoresViewModel
 import com.example.pagoflex.viewmodel.PagoFlexViewModel
 import kotlinx.coroutines.launch
 
@@ -93,7 +101,8 @@ fun AppNavegacion(
     val usuarioActual by pagoFlexViewModel.usuarioActual.collectAsStateWithLifecycle()
     val sinConexion by pagoFlexViewModel.sinConexion.collectAsStateWithLifecycle()
     val ultimaActualizacion by pagoFlexViewModel.ultimaActualizacion.collectAsStateWithLifecycle()
-    val modoOscuro by pagoFlexViewModel.modoOscuro.collectAsStateWithLifecycle()
+    val ajustes by pagoFlexViewModel.ajustes.collectAsStateWithLifecycle()
+    val modoOscuro = ajustes.usaModoOscuro(isSystemInDarkTheme())
     val busqueda by pagoFlexViewModel.busqueda.collectAsStateWithLifecycle()
     val compromisosEncontrados by pagoFlexViewModel.compromisosEncontrados.collectAsStateWithLifecycle()
     val cargaInicial by pagoFlexViewModel.cargaInicial.collectAsStateWithLifecycle()
@@ -101,6 +110,7 @@ fun AppNavegacion(
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var mensajeIngreso by rememberSaveable { mutableStateOf<String?>(null) }
     val textoSesionCerrada = stringResource(R.string.snackbar_sesion_cerrada)
     val textoDatosRestablecidos = stringResource(R.string.snackbar_datos_restablecidos)
     val textoFotoActualizada = stringResource(R.string.snackbar_foto_actualizada)
@@ -185,23 +195,28 @@ fun AppNavegacion(
                     val error = pagoFlexViewModel.iniciarSesion(credenciales)
                     val usuario = pagoFlexViewModel.usuarioActual.value
                     if (error == null && usuario != null) {
+                        mensajeIngreso = null
                         navController.navigate(rutaInicialDe(usuario.rol).ruta) {
                             popUpTo(Ruta.Ingreso.ruta) { inclusive = true }
                         }
-                        avisar("Bienvenido/a, ${primerNombre(usuario)}. Entraste como ${usuario.rol.etiqueta}.")
+                        avisar("Hola, ${primerNombre(usuario)}. Ingresaste como ${usuario.rol.etiqueta}.")
                     }
                     error
                 },
                 onRestablecer = {
                     scope.launch { avisar(pagoFlexViewModel.restablecerDatos() ?: textoDatosRestablecidos) }
                 },
-                onCrearCuenta = { navController.navigate(Ruta.Registro.ruta) },
+                onCrearCuenta = {
+                    mensajeIngreso = null
+                    navController.navigate(Ruta.Registro.ruta)
+                },
                 onRecuperarClave = { navController.navigate(Ruta.RecuperarClave.ruta) },
                 modoOscuro = modoOscuro,
                 onCambiarModo = pagoFlexViewModel::cambiarModoOscuro,
                 snackbarHostState = snackbarHostState,
                 servidor = servidor,
-                onCambiarServidor = pagoFlexViewModel::cambiarServidor
+                onCambiarServidor = pagoFlexViewModel::cambiarServidor,
+                mensajeExito = mensajeIngreso
             )
         }
 
@@ -211,10 +226,10 @@ fun AppNavegacion(
                 onCuentaValida = { nueva ->
                     val error = pagoFlexViewModel.crearCuenta(nueva)
                     if (error == null) {
-                        navController.navigate(Ruta.Inicio.ruta) {
-                            popUpTo(Ruta.Ingreso.ruta) { inclusive = true }
+                        mensajeIngreso = "Cuenta creada con éxito. Ingresa con tu correo y contraseña."
+                        if (!navController.popBackStack(Ruta.Ingreso.ruta, inclusive = false)) {
+                            navController.navigate(Ruta.Ingreso.ruta)
                         }
-                        avisar("¡Bienvenido/a, ${nueva.nombres.substringBefore(" ")}! Tu cuenta quedó creada.")
                     }
                     error
                 },
@@ -232,7 +247,7 @@ fun AppNavegacion(
                     val error = pagoFlexViewModel.recuperarClave(recuperada)
                     if (error == null) {
                         navController.navigateUp()
-                        avisar("Listo, cambiamos tu contraseña. Ya puedes ingresar con ella.")
+                        avisar("Contraseña actualizada. Ya puedes ingresar.")
                     }
                     error
                 },
@@ -251,7 +266,7 @@ fun AppNavegacion(
                     val error = pagoFlexViewModel.actualizarMisDatos(misDatos)
                     if (error == null) {
                         navController.navigateUp()
-                        avisar("Listo, actualizamos tus datos.")
+                        avisar("Datos actualizados.")
                     }
                     error
                 },
@@ -267,7 +282,7 @@ fun AppNavegacion(
                     val error = pagoFlexViewModel.cambiarMiClave(cambio)
                     if (error == null) {
                         navController.navigateUp()
-                        avisar("Listo, cambiaste tu contraseña. Úsala la próxima vez que ingreses.")
+                        avisar("Contraseña actualizada.")
                     }
                     error
                 },
@@ -297,6 +312,8 @@ fun AppNavegacion(
 
         composable(Ruta.Inicio.ruta) {
             val usuario = usuarioActual ?: return@composable
+            val indicadoresViewModel: IndicadoresViewModel = viewModel()
+            val indicadores by indicadoresViewModel.estado.collectAsStateWithLifecycle()
             InicioScreen(
                 datos = datos,
                 usuario = usuario,
@@ -304,7 +321,8 @@ fun AppNavegacion(
                 ultimaActualizacion = ultimaActualizacion,
                 onVerCompromiso = { id -> navController.navigate(Ruta.DetalleCompromiso.crear(id)) },
                 onVerAvance = { irAPrincipal(Ruta.Avance.ruta) },
-                onAgregarPago = { navController.navigate(Ruta.AgregarPago.ruta) },
+                indicadores = indicadores,
+                onReintentarIndicadores = indicadoresViewModel::cargar,
                 menu = menuEn(Ruta.Inicio),
                 snackbarHostState = snackbarHostState
             )
@@ -339,29 +357,6 @@ fun AppNavegacion(
             )
         }
 
-        composable(Ruta.AgregarPago.ruta) {
-            val usuario = usuarioActual ?: return@composable
-            if (!puede(usuario, Accion.AGREGAR_MIS_COMPROMISOS)) return@composable
-            AgregarPagoScreen(
-                datos = datos,
-                usuario = usuario,
-                onAgregar = { nuevo, fotoBoleta ->
-                    scope.launch {
-                        pagoFlexViewModel.registrarMiCompromiso(nuevo, fotoBoleta)
-                            .onSuccess { compromiso ->
-                                navController.navigate(Ruta.DetalleCompromiso.crear(compromiso.idCompromiso)) {
-                                    popUpTo(Ruta.AgregarPago.ruta) { inclusive = true }
-                                }
-                                avisar("Listo: agregamos \"${compromiso.concepto}\" a tus pagos.")
-                            }
-                            .onFailure { avisar(it.message ?: "No pudimos agregar el pago. Inténtalo de nuevo.") }
-                    }
-                },
-                onVolver = { navController.navigateUp() },
-                snackbarHostState = snackbarHostState
-            )
-        }
-
         composable(
             route = Ruta.Pagar.ruta,
             arguments = listOf(navArgument("idCompromiso") { type = NavType.IntType })
@@ -386,12 +381,12 @@ fun AppNavegacion(
                                     siguiente != null ->
                                         " Tu cuota ${siguiente.numeroCuota} de ${siguiente.totalCuotas} vence el ${formatoFecha(siguiente.fechaVencimiento)}."
                                     compromiso.numeroCuota != null && compromiso.numeroCuota == compromiso.totalCuotas ->
-                                        " ¡Pagaste todas tus cuotas!"
+                                        " Pagaste todas las cuotas."
                                     else -> ""
                                 }
                                 avisar(
-                                    if (resultado.reconocimientos.isEmpty()) "¡Pago confirmado!$textoSiguiente"
-                                    else "¡Pago confirmado!$textoSiguiente Nuevo reconocimiento: ${resultado.reconocimientos.joinToString(", ")}"
+                                    if (resultado.reconocimientos.isEmpty()) "Pago confirmado.$textoSiguiente"
+                                    else "Pago confirmado.$textoSiguiente Nuevo reconocimiento: ${resultado.reconocimientos.joinToString(", ")}"
                                 )
                             }
                             .onFailure { avisar(it.message ?: PagoFlexViewModel.MENSAJE_PAGO_FALLIDO) }
@@ -476,7 +471,7 @@ fun AppNavegacion(
                 onAgregar = { navController.navigate(Ruta.AgregarTarjeta.ruta) },
                 onQuitar = { idTarjeta ->
                     scope.launch {
-                        avisar(pagoFlexViewModel.quitarTarjeta(idTarjeta) ?: "Listo, quitamos la tarjeta de \"Mis tarjetas\".")
+                        avisar(pagoFlexViewModel.quitarTarjeta(idTarjeta) ?: "Tarjeta eliminada.")
                     }
                 },
                 menu = menuEn(Ruta.Tarjetas),
@@ -496,7 +491,7 @@ fun AppNavegacion(
                             pagoFlexViewModel.agregarTarjeta(nueva)
                                 .onSuccess { tarjeta ->
                                     navController.navigateUp()
-                                    avisar("Guardamos tu ${textoTarjeta(tarjeta)}.")
+                                    avisar("Tarjeta ${textoTarjeta(tarjeta)} guardada.")
                                 }
                                 .onFailure { avisar(it.message ?: "No pudimos guardar la tarjeta. Inténtalo de nuevo.") }
                         }
@@ -520,7 +515,7 @@ fun AppNavegacion(
                         pagoFlexViewModel.registrarRecomendacion(nueva)
                             .onSuccess { recomendacion ->
                                 navController.navigateUp()
-                                avisar("¡Gracias! Registramos tu recomendación de ${recomendacion.nombreOrganizacion}. Te contaremos cuando avance.")
+                                avisar("Recomendación de ${recomendacion.nombreOrganizacion} registrada.")
                             }
                             .onFailure { avisar(it.message ?: "No pudimos registrar la recomendación. Inténtalo de nuevo.") }
                     }
@@ -538,7 +533,7 @@ fun AppNavegacion(
                 sinConexion = sinConexion,
                 onGuardar = { activos, anticipacion ->
                     scope.launch {
-                        avisar(pagoFlexViewModel.guardarAvisos(activos, anticipacion) ?: "Listo, guardamos tus preferencias de avisos.")
+                        avisar(pagoFlexViewModel.guardarAvisos(activos, anticipacion) ?: "Preferencias de avisos guardadas.")
                     }
                 },
                 onCambiarConexion = { sinSenal ->
@@ -546,6 +541,23 @@ fun AppNavegacion(
                     avisar(if (sinSenal) "Modo sin conexión activado" else "Conexión restablecida: datos actualizados")
                 },
                 menu = menuEn(Ruta.Avisos),
+                snackbarHostState = snackbarHostState
+            )
+        }
+
+        composable(Ruta.Ajustes.ruta) {
+            usuarioActual ?: return@composable
+            AjustesScreen(
+                ajustes = ajustes,
+                modoOscuro = modoOscuro,
+                onCambiarTema = pagoFlexViewModel::cambiarTema,
+                onCambiarApariencia = pagoFlexViewModel::cambiarApariencia,
+                onCambiarTamanoLetra = pagoFlexViewModel::cambiarTamanoLetra,
+                onRestablecer = {
+                    pagoFlexViewModel.restablecerAjustes()
+                    avisar("Ajustes restablecidos.")
+                },
+                menu = menuEn(Ruta.Ajustes),
                 snackbarHostState = snackbarHostState
             )
         }
@@ -568,14 +580,15 @@ fun AppNavegacion(
         }
 
         composable(Ruta.CompromisosEmpresa.ruta) {
-            if (!puede(usuarioActual, Accion.VER_TODOS_LOS_COMPROMISOS)) return@composable
+            if (!puedeVerCompromisosDeEmpresas(usuarioActual)) return@composable
             CompromisosEmpresaScreen(
-                datos = datos,
-                encontrados = compromisosEncontrados,
+                datos = datos.vistaPara(usuarioActual),
+                encontrados = compromisosEncontrados.filter { puedeVerCompromiso(usuarioActual, it) },
                 busqueda = busqueda,
                 onBuscar = pagoFlexViewModel::buscarCompromisos,
                 onVerCompromiso = { id -> navController.navigate(Ruta.DetalleCompromisoEmpresa.crear(id)) },
                 onRegistrar = { navController.navigate(Ruta.RegistrarCompromiso.crear()) },
+                puedeRegistrar = puede(usuarioActual, Accion.CREAR_COMPROMISO),
                 menu = menuEn(Ruta.CompromisosEmpresa),
                 snackbarHostState = snackbarHostState
             )
@@ -586,11 +599,15 @@ fun AppNavegacion(
             arguments = listOf(navArgument("idCompromiso") { type = NavType.IntType })
         ) { entrada ->
             val idCompromiso = entrada.arguments?.getInt("idCompromiso") ?: 0
-            if (!puede(usuarioActual, Accion.VER_TODOS_LOS_COMPROMISOS)) return@composable
-            val compromiso = datos.compromisoPorId(idCompromiso) ?: return@composable
+            if (!puedeVerCompromisosDeEmpresas(usuarioActual)) return@composable
+            val compromiso = datos.compromisoPorId(idCompromiso)
+                ?.takeIf { puedeVerCompromiso(usuarioActual, it) } ?: return@composable
             DetalleCompromisoEmpresaScreen(
-                datos = datos,
+                datos = datos.vistaPara(usuarioActual),
                 compromiso = compromiso,
+                puedeEditar = puede(usuarioActual, Accion.EDITAR_COMPROMISO),
+                puedeAnular = puede(usuarioActual, Accion.ANULAR_COMPROMISO),
+                puedeVerCliente = puede(usuarioActual, Accion.GESTIONAR_CLIENTES),
                 onAnular = { motivo, comentario ->
                     val tieneReporte = datos.reporteActivoDe(idCompromiso) != null
                     val persona = datos.usuarioPorId(compromiso.idUsuarioFinal)?.let { nombreCompleto(it) } ?: "la persona"
@@ -627,17 +644,17 @@ fun AppNavegacion(
         ) { entrada ->
             if (!puede(usuarioActual, Accion.CREAR_COMPROMISO)) return@composable
             RegistrarCompromisoScreen(
-                datos = datos,
+                datos = datos.vistaPara(usuarioActual),
                 rutInicial = entrada.arguments?.getString("rut"),
-                onRegistroExitoso = { nuevo ->
+                onRegistroExitoso = { nuevo, fotoBoleta ->
                     scope.launch {
-                        pagoFlexViewModel.registrarCompromiso(nuevo)
+                        pagoFlexViewModel.registrarCompromiso(nuevo, fotoBoleta)
                             .onSuccess { compromiso ->
                                 val persona = pagoFlexViewModel.datos.value.usuarioPorId(compromiso.idUsuarioFinal)
                                 navController.navigateUp()
                                 avisar(
-                                    "Listo: registramos \"${compromiso.concepto}\" para " +
-                                        "${persona?.let { nombreCorto(it) } ?: "la persona"}. Ya lo ve en su app."
+                                    "Compromiso \"${compromiso.concepto}\" registrado para " +
+                                        "${persona?.let { nombreCorto(it) } ?: "la persona"}."
                                 )
                             }
                             .onFailure { avisar(it.message ?: "No pudimos registrar el compromiso. Inténtalo de nuevo.") }
@@ -662,7 +679,7 @@ fun AppNavegacion(
                     val error = pagoFlexViewModel.editarCompromiso(idCompromiso, cambios)
                     if (error == null) {
                         navController.navigateUp()
-                        avisar("Guardamos los cambios de \"${cambios.concepto}\".")
+                        avisar("Cambios guardados en \"${cambios.concepto}\".")
                     }
                     error
                 },
@@ -672,9 +689,9 @@ fun AppNavegacion(
         }
 
         composable(Ruta.Cobranza.ruta) {
-            if (usuarioActual?.rol != Rol.ADMINISTRADOR) return@composable
+            if (usuarioActual?.rol != Rol.ADMINISTRADOR && usuarioActual?.rol != Rol.EMPRESA) return@composable
             CobranzaScreen(
-                datos = datos,
+                datos = datos.vistaPara(usuarioActual),
                 onVerCompromiso = { id -> navController.navigate(Ruta.DetalleCompromisoEmpresa.crear(id)) },
                 menu = menuEn(Ruta.Cobranza),
                 snackbarHostState = snackbarHostState
@@ -776,7 +793,7 @@ fun AppNavegacion(
         }
 
         composable(Ruta.Reportes.ruta) {
-            if (usuarioActual?.rol != Rol.ADMINISTRADOR) return@composable
+            if (!puede(usuarioActual, Accion.GESTIONAR_REPORTES)) return@composable
             ReportesScreen(
                 datos = datos,
                 onVerReporte = { id -> navController.navigate(Ruta.DetalleReporte.crear(id)) },
@@ -790,7 +807,7 @@ fun AppNavegacion(
             arguments = listOf(navArgument("idReporte") { type = NavType.IntType })
         ) { entrada ->
             val idReporte = entrada.arguments?.getInt("idReporte") ?: 0
-            val admin = usuarioActual?.takeIf { it.rol == Rol.ADMINISTRADOR } ?: return@composable
+            val admin = usuarioActual?.takeIf { puede(it, Accion.GESTIONAR_REPORTES) } ?: return@composable
             val reporte = datos.reportePorId(idReporte) ?: return@composable
             val persona = datos.usuarioDeReporte(reporte)?.let { nombreCorto(it) } ?: "la persona"
             DetalleReporteScreen(
@@ -799,7 +816,7 @@ fun AppNavegacion(
                 admin = admin,
                 onTomar = {
                     scope.launch {
-                        avisar(pagoFlexViewModel.tomarReporte(idReporte) ?: "Tomaste el reporte de $persona. Quedaste como responsable.")
+                        avisar(pagoFlexViewModel.tomarReporte(idReporte) ?: "Reporte de $persona asignado a ti.")
                     }
                 },
                 onResolver = { respuesta ->
@@ -820,7 +837,7 @@ fun AppNavegacion(
         }
 
         composable(Ruta.Recomendaciones.ruta) {
-            if (usuarioActual?.rol != Rol.ADMINISTRADOR) return@composable
+            if (!puede(usuarioActual, Accion.GESTIONAR_RECOMENDACIONES)) return@composable
             RecomendacionesScreen(
                 datos = datos,
                 onVerRecomendacion = { id -> navController.navigate(Ruta.DetalleRecomendacion.crear(id)) },
@@ -834,7 +851,7 @@ fun AppNavegacion(
             arguments = listOf(navArgument("idRecomendacion") { type = NavType.IntType })
         ) { entrada ->
             val idRecomendacion = entrada.arguments?.getInt("idRecomendacion") ?: 0
-            if (usuarioActual?.rol != Rol.ADMINISTRADOR) return@composable
+            if (!puede(usuarioActual, Accion.GESTIONAR_RECOMENDACIONES)) return@composable
             val recomendacion = datos.recomendacionPorId(idRecomendacion) ?: return@composable
             val quien = datos.usuarioPorId(recomendacion.idUsuarioFinal)?.let { nombreCorto(it) } ?: "Quien la recomendó"
             DetalleRecomendacionScreen(
@@ -851,7 +868,7 @@ fun AppNavegacion(
                             val nuevoEstado = actual.recomendacionPorId(idRecomendacion)?.estado
                             val reconocimiento = if (nuevoEstado == EstadoRecomendacion.SE_UNIO &&
                                 actual.reconocimientosObtenidos.size > reconocimientosAntes
-                            ) " $quien recibió el reconocimiento Embajador/a PagoFlex." else ""
+                            ) " $quien recibió el reconocimiento de embajador PagoFlex." else ""
                             avisar("${recomendacion.nombreOrganizacion} pasó a \"${nuevoEstado?.etiqueta ?: ""}\".$reconocimiento")
                         }
                     }
@@ -877,6 +894,8 @@ fun AppNavegacion(
 fun rutaInicialDe(rol: Rol): Ruta = when (rol) {
     Rol.USUARIO_FINAL -> Ruta.Inicio
     Rol.ADMINISTRADOR -> Ruta.Panel
+    Rol.EMPRESA -> Ruta.CompromisosEmpresa
+    Rol.SOPORTE -> Ruta.Reportes
 }
 
 private fun opcionesMenu(rol: Rol): List<OpcionMenu> = when (rol) {
@@ -886,7 +905,8 @@ private fun opcionesMenu(rol: Rol): List<OpcionMenu> = when (rol) {
         OpcionMenu(Ruta.Avance.ruta, R.string.menu_avance, R.drawable.ic_estrella),
         OpcionMenu(Ruta.Tarjetas.ruta, R.string.menu_tarjetas, R.drawable.ic_tarjeta),
         OpcionMenu(Ruta.Avisos.ruta, R.string.menu_avisos, R.drawable.ic_campana),
-        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona)
+        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona),
+        OpcionMenu(Ruta.Ajustes.ruta, R.string.menu_ajustes, R.drawable.ic_ajustes)
     )
     Rol.ADMINISTRADOR -> listOf(
         OpcionMenu(Ruta.Panel.ruta, R.string.menu_panel, R.drawable.ic_inicio),
@@ -896,6 +916,20 @@ private fun opcionesMenu(rol: Rol): List<OpcionMenu> = when (rol) {
         OpcionMenu(Ruta.Reportes.ruta, R.string.menu_reportes, R.drawable.ic_reporte),
         OpcionMenu(Ruta.Recomendaciones.ruta, R.string.menu_recomendaciones, R.drawable.ic_recomendar),
         OpcionMenu(Ruta.Movimientos.ruta, R.string.menu_movimientos, R.drawable.ic_historial),
-        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona)
+        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona),
+        OpcionMenu(Ruta.Ajustes.ruta, R.string.menu_ajustes, R.drawable.ic_ajustes)
+    )
+    Rol.EMPRESA -> listOf(
+        OpcionMenu(Ruta.CompromisosEmpresa.ruta, R.string.menu_compromisos, R.drawable.ic_lista),
+        OpcionMenu(Ruta.Cobranza.ruta, R.string.menu_cobranza, R.drawable.ic_grafico),
+        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona),
+        OpcionMenu(Ruta.Ajustes.ruta, R.string.menu_ajustes, R.drawable.ic_ajustes)
+    )
+    Rol.SOPORTE -> listOf(
+        OpcionMenu(Ruta.Reportes.ruta, R.string.menu_reportes, R.drawable.ic_reporte),
+        OpcionMenu(Ruta.Recomendaciones.ruta, R.string.menu_recomendaciones, R.drawable.ic_recomendar),
+        OpcionMenu(Ruta.CompromisosEmpresa.ruta, R.string.menu_compromisos, R.drawable.ic_lista),
+        OpcionMenu(Ruta.Perfil.ruta, R.string.menu_perfil, R.drawable.ic_persona),
+        OpcionMenu(Ruta.Ajustes.ruta, R.string.menu_ajustes, R.drawable.ic_ajustes)
     )
 }

@@ -69,6 +69,7 @@ fun CompromisosEmpresaScreen(
     onBuscar: (String) -> Unit,
     onVerCompromiso: (Int) -> Unit,
     onRegistrar: () -> Unit,
+    puedeRegistrar: Boolean = true,
     menu: MenuSesion = MenuSesion(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
@@ -93,7 +94,7 @@ fun CompromisosEmpresaScreen(
         menu = menu,
         snackbarHostState = snackbarHostState,
         botonFlotante = {
-            ExtendedFloatingActionButton(
+            if (puedeRegistrar) ExtendedFloatingActionButton(
                 onClick = onRegistrar,
                 icon = { Icon(painterResource(R.drawable.ic_agregar), contentDescription = null) },
                 text = { Text(stringResource(R.string.btn_registrar)) },

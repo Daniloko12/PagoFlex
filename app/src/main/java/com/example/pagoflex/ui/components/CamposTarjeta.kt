@@ -35,9 +35,7 @@ import com.example.pagoflex.model.parsearVencimientoTarjeta
 import com.example.pagoflex.ui.theme.Blanco
 import com.example.pagoflex.ui.theme.Dimens
 import com.example.pagoflex.ui.theme.PagoFlexTheme
-import com.example.pagoflex.ui.theme.PrimarioClaro
-import com.example.pagoflex.ui.theme.PrimarioOscuro
-import com.example.pagoflex.ui.theme.VerdeIntenso
+import com.example.pagoflex.ui.theme.coloresExtra
 import java.time.LocalDateTime
 import java.time.YearMonth
 
@@ -107,24 +105,25 @@ fun TarjetaDePago(
     tarjeta: Tarjeta,
     modifier: Modifier = Modifier
 ) {
+    val colores = MaterialTheme.coloresExtra
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Dimens.radioTarjeta))
-            .background(Brush.linearGradient(listOf(PrimarioOscuro, VerdeIntenso)))
+            .background(Brush.linearGradient(colores.tarjetaVisual))
             .padding(Dimens.espacioGrande)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painter = painterResource(R.drawable.ic_tarjeta),
                 contentDescription = null,
-                tint = PrimarioClaro,
+                tint = colores.tarjetaVisualTexto,
                 modifier = Modifier.size(Dimens.tamanoIcono)
             )
             Text(
                 text = if (tarjeta.medioPago == MedioPago.CREDITO) "Crédito" else "Débito",
                 style = MaterialTheme.typography.labelLarge,
-                color = PrimarioClaro,
+                color = colores.tarjetaVisualTexto,
                 modifier = Modifier
                     .weight(1f)
                     .padding(start = Dimens.espacioChico)
@@ -153,7 +152,7 @@ fun TarjetaDePago(
             Text(
                 text = "Vence ${formatoVencimiento(tarjeta.vencimiento)}",
                 style = MaterialTheme.typography.bodySmall,
-                color = PrimarioClaro
+                color = colores.tarjetaVisualTexto
             )
         }
     }

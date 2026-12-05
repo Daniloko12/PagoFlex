@@ -94,8 +94,8 @@ fun HistorialScreen(
             if (pestana == PestanaHistorial.MOVIMIENTOS) {
                 item {
                     TituloLista(
-                        texto = "Todo lo que pasó en tu cuenta",
-                        subtitulo = "Compromisos registrados o modificados, pagos, reportes y cambios de tu cuenta, con quién lo hizo."
+                        texto = "Actividad de tu cuenta",
+                        subtitulo = "Registros, pagos, reportes y cambios, con fecha y autor"
                     )
                 }
                 item { FiltroGrupos(seleccionado = grupo, onSeleccionar = { grupo = it }) }
@@ -140,11 +140,11 @@ fun HistorialScreen(
                 item {
                     TituloLista(
                         texto = "Tus pagos",
-                        subtitulo = "Incluye los pagos del portal y del agente conversacional. Toca uno para ver su comprobante."
+                        subtitulo = "Pagos hechos en la app, el portal y el agente conversacional"
                     )
                 }
                 if (pagos.isEmpty()) {
-                    item { MensajeVacio("No hay pagos con estos filtros.") }
+                    item { MensajeVacio("Ningún pago coincide con los filtros.") }
                 }
                 items(pagos) { operacion ->
                     val compromiso = operacion.compromiso

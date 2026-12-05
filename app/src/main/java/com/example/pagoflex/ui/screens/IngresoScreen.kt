@@ -15,15 +15,18 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -45,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,12 +58,12 @@ import com.example.pagoflex.model.BaseDatos
 import com.example.pagoflex.model.Credenciales
 import com.example.pagoflex.model.IngresoUiState
 import com.example.pagoflex.model.SERVIDOR_EMULADOR
-import com.example.pagoflex.model.Usuario
-import com.example.pagoflex.model.cuentasQueEmpiezanCon
 import com.example.pagoflex.ui.components.BotonPrincipal
 import com.example.pagoflex.ui.components.CampoContrasena
 import com.example.pagoflex.ui.components.CampoTexto
 import com.example.pagoflex.ui.components.MensajeAnimado
+import com.example.pagoflex.ui.styles.EstilosBoton
+import com.example.pagoflex.ui.styles.estiloAltoBoton
 import com.example.pagoflex.ui.theme.Dimens
 import com.example.pagoflex.ui.theme.PagoFlexTheme
 import com.example.pagoflex.ui.theme.coloresExtra
@@ -78,6 +82,7 @@ fun IngresoScreen(
     snackbarHostState: SnackbarHostState,
     servidor: String = SERVIDOR_EMULADOR,
     onCambiarServidor: (String) -> Unit = {},
+    mensajeExito: String? = null,
     viewModel: CuentaViewModel = viewModel()
 ) {
     val uiState by viewModel.ingreso.collectAsStateWithLifecycle()
@@ -85,7 +90,6 @@ fun IngresoScreen(
 
     IngresoContent(
         uiState = uiState,
-        sugerencias = datos.cuentasQueEmpiezanCon(uiState.correo),
         onCorreoCambia = viewModel::onCorreoIngresoCambia,
         onClaveCambia = viewModel::onClaveIngresoCambia,
         onIngresar = {
@@ -100,14 +104,14 @@ fun IngresoScreen(
         onCambiarModo = onCambiarModo,
         snackbarHostState = snackbarHostState,
         servidor = servidor,
-        onCambiarServidor = onCambiarServidor
+        onCambiarServidor = onCambiarServidor,
+        mensajeExito = mensajeExito
     )
 }
 
 @Composable
 fun IngresoContent(
     uiState: IngresoUiState,
-    sugerencias: List<Usuario> = emptyList(),
     onCorreoCambia: (String) -> Unit,
     onClaveCambia: (String) -> Unit,
     onIngresar: () -> Unit,
@@ -118,7 +122,8 @@ fun IngresoContent(
     onCambiarModo: (Boolean) -> Unit = {},
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     servidor: String = SERVIDOR_EMULADOR,
-    onCambiarServidor: (String) -> Unit = {}
+    onCambiarServidor: (String) -> Unit = {},
+    mensajeExito: String? = null
 ) {
     var confirmarRestablecer by remember { mutableStateOf(false) }
     var cambiarServidor by remember { mutableStateOf(false) }
@@ -190,6 +195,8 @@ fun IngresoContent(
                         )
                     }
 
+                    MensajeAnimado(texto = mensajeExito.takeIf { uiState.errorIngreso == null }, exito = true)
+
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(Dimens.radioTarjeta),
@@ -209,7 +216,6 @@ fun IngresoContent(
                                 ayuda = stringResource(R.string.ayuda_correo),
                                 tipoTeclado = KeyboardType.Email
                             )
-                            SugerenciasCorreo(sugerencias = sugerencias, onElegir = onCorreoCambia)
                             CampoContrasena(
                                 valor = uiState.clave,
                                 onValorCambia = onClaveCambia,
@@ -219,20 +225,31 @@ fun IngresoContent(
                             )
                         }
                     }
-                    TextButton(
+                    MensajeAnimado(texto = uiState.errorIngreso)
+
+                    OutlinedButton(
                         onClick = onRecuperarClave,
+                        shape = EstilosBoton.forma,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        contentPadding = EstilosBoton.relleno,
                         modifier = Modifier
-                            .align(Alignment.End)
-                            .offset(y = (-8).dp)
+                            .fillMaxWidth()
+                            .estiloAltoBoton()
                     ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_candado),
+                            contentDescription = null,
+                            modifier = Modifier.size(ButtonDefaults.IconSize)
+                        )
+                        Spacer(Modifier.width(Dimens.espacioChico))
                         Text(
                             text = stringResource(R.string.btn_recuperar_clave),
-                            color = MaterialTheme.colorScheme.error,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-
-                    MensajeAnimado(texto = uiState.errorIngreso)
 
                     BotonPrincipal(
                         texto = stringResource(R.string.btn_ingresar),
@@ -365,7 +382,6 @@ private fun IngresoPreview() {
     PagoFlexTheme {
         IngresoContent(
             uiState = IngresoUiState(),
-            sugerencias = BaseDatos().cuentasQueEmpiezanCon("c"),
             onCorreoCambia = {}, onClaveCambia = {},
             onIngresar = {}
         )

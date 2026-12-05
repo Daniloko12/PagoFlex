@@ -33,6 +33,7 @@ fun TarjetaSeccion(
     titulo: String,
     modifier: Modifier = Modifier,
     subtitulo: String? = null,
+    esquina: String? = null,
     contenido: @Composable ColumnScope.() -> Unit
 ) {
     Card(
@@ -46,11 +47,24 @@ fun TarjetaSeccion(
             modifier = Modifier.padding(Dimens.espacioMedio),
             verticalArrangement = Arrangement.spacedBy(Dimens.espacioChico)
         ) {
-            Text(
-                text = titulo,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = titulo,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+                if (esquina != null) {
+                    Text(
+                        text = esquina,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
             if (subtitulo != null) {
                 Text(
                     text = subtitulo,

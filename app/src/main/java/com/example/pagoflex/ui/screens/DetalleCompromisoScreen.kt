@@ -26,9 +26,12 @@ import com.example.pagoflex.model.anulacionDe
 import com.example.pagoflex.model.compromisoPorId
 import com.example.pagoflex.model.diasAtraso
 import com.example.pagoflex.model.empresaPorId
+import com.example.pagoflex.model.esEnCuotas
+import com.example.pagoflex.model.etiquetaMonto
 import com.example.pagoflex.model.formatoFecha
 import com.example.pagoflex.model.formatoFechaHora
 import com.example.pagoflex.model.formatoPesos
+import com.example.pagoflex.model.montoTotalCompromiso
 import com.example.pagoflex.model.movimientosDelCompromiso
 import com.example.pagoflex.model.pagoDe
 import com.example.pagoflex.model.totalAPagar
@@ -94,7 +97,10 @@ fun DetalleCompromisoScreen(
                     FilaDato("Cuota", "${compromiso.numeroCuota} de ${compromiso.totalCuotas}")
                 }
                 FilaDato("Vencimiento", formatoFecha(compromiso.fechaVencimiento))
-                FilaDato("Monto", formatoPesos(compromiso.monto))
+                FilaDato(etiquetaMonto(compromiso), formatoPesos(compromiso.monto))
+                if (esEnCuotas(compromiso.totalCuotas)) {
+                    FilaDato("Total del compromiso", "${formatoPesos(montoTotalCompromiso(compromiso))} en ${compromiso.totalCuotas} cuotas")
+                }
                 if (compromiso.estado == EstadoCompromiso.VENCIDO) {
                     FilaDato("Días de atraso", textoDias(diasAtraso(compromiso, datos.fechaHoy)))
                     FilaDato("Recargo por atraso", formatoPesos(compromiso.recargoAplicado))

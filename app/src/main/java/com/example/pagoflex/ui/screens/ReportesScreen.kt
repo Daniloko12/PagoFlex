@@ -84,7 +84,7 @@ fun ReportesScreen(
             item {
                 TituloLista(
                     texto = "Reportes de problemas",
-                    subtitulo = "Primero los que llevan más tiempo esperando. Toca uno para atenderlo."
+                    subtitulo = "Ordenados por tiempo de espera"
                 )
             }
             item {

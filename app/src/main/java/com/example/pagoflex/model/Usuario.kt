@@ -5,7 +5,9 @@ import java.time.LocalDateTime
 
 enum class Rol(val etiqueta: String, val descripcion: String) {
     USUARIO_FINAL("Usuario", "Revisa y paga tus compromisos con las empresas que cobran a través de PagoFlex."),
-    ADMINISTRADOR("Administrador", "Gestiona clientes y compromisos de todas las empresas, atiende reportes y revisa la cobranza.")
+    ADMINISTRADOR("Administrador", "Gestiona clientes y compromisos de todas las empresas, atiende reportes y revisa la cobranza."),
+    EMPRESA("Empresa", "Registra y edita los compromisos de cobro de su organización y revisa quién pagó."),
+    SOPORTE("Soporte", "Atiende los reportes de cobros y gestiona las recomendaciones de organizaciones.")
 }
 
 data class Comuna(
@@ -27,5 +29,7 @@ data class Usuario(
     val fechaIncorporacion: LocalDate? = null,
     val avisosActivos: Boolean? = null,
     val diasAnticipacion: Int? = null,
-    val avatar: ByteArray? = null
+    val idEmpresa: Int? = null,
+    val avatarUrl: String? = null,
+    @Transient val avatar: ByteArray? = null
 )

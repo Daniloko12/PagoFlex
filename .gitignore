@@ -10,5 +10,6 @@
 .cxx
 local.properties
 *.jks
+!firma/pagoflex.jks
 *.keystore
 /app/release/

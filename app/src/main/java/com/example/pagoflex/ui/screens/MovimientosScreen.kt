@@ -60,7 +60,7 @@ fun MovimientosScreen(
             item {
                 TituloLista(
                     texto = "${movimientos.size} movimientos",
-                    subtitulo = "Registro de auditoría: qué cambió, cuándo y quién lo hizo. No se puede editar ni borrar."
+                    subtitulo = "Registro de auditoría con fecha y autor. No se puede editar."
                 )
             }
             if (movimientos.isEmpty()) {

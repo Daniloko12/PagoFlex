@@ -144,7 +144,7 @@ fun DetalleClienteScreen(
                 }
             }
 
-            item { TituloLista(texto = "Sus compromisos", subtitulo = "Toca uno para modificarlo o anularlo") }
+            item { TituloLista(texto = "Sus compromisos", subtitulo = "Ordenados por fecha de vencimiento") }
             if (compromisos.isEmpty()) {
                 item { MensajeVacio("Todavía no tiene compromisos registrados.") }
             }

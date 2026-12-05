@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.example.pagoflex.R
 import com.example.pagoflex.model.BaseDatos
 import com.example.pagoflex.model.DatosAnexo9
+import com.example.pagoflex.model.EstadoIndicadores
 import com.example.pagoflex.model.FiltroEstado
 import com.example.pagoflex.model.FiltroVencimiento
 import com.example.pagoflex.model.FiltrosCompromiso
@@ -55,8 +56,8 @@ import com.example.pagoflex.model.formatoPesos
 import com.example.pagoflex.model.primerNombre
 import com.example.pagoflex.model.resumenSituacion
 import com.example.pagoflex.model.totalAPagar
-import com.example.pagoflex.ui.components.BotonSecundario
 import com.example.pagoflex.ui.components.ListaDesplegable
+import com.example.pagoflex.ui.components.TarjetaIndicadores
 import com.example.pagoflex.ui.components.TarjetaLista
 import com.example.pagoflex.ui.components.TarjetaMensaje
 import com.example.pagoflex.ui.components.TarjetaSeccion
@@ -74,7 +75,8 @@ fun InicioScreen(
     ultimaActualizacion: LocalDateTime,
     onVerCompromiso: (Int) -> Unit,
     onVerAvance: () -> Unit = {},
-    onAgregarPago: () -> Unit = {},
+    indicadores: EstadoIndicadores = EstadoIndicadores.Cargando,
+    onReintentarIndicadores: () -> Unit = {},
     menu: MenuSesion = MenuSesion(),
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
@@ -106,19 +108,13 @@ fun InicioScreen(
                 item { TarjetaMensaje(texto = avisoDeHoy.mensaje, icono = R.drawable.ic_campana) }
             }
             item { ResumenDelMes(datos = datos, resumen = resumen) }
-            item {
-                BotonSecundario(
-                    texto = "+ Agregar una cuenta por pagar",
-                    onClick = onAgregarPago,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            item { TarjetaIndicadores(estado = indicadores, onReintentar = onReintentarIndicadores) }
 
             item {
                 TarjetaSeccion(
                     titulo = "Filtrar compromisos",
-                    subtitulo = if (filtros.cantidadActivos == 0) "Mostrando lo que tienes por pagar"
-                    else "${filtros.cantidadActivos} filtro(s) activo(s)"
+                    subtitulo = if (filtros.cantidadActivos == 0) "Estado, organización y vencimiento"
+                    else if (filtros.cantidadActivos == 1) "1 filtro activo" else "${filtros.cantidadActivos} filtros activos"
                 ) {
                     val giro by animateFloatAsState(targetValue = if (mostrarFiltros) 180f else 0f, label = "giroFiltros")
                     TextButton(onClick = { mostrarFiltros = !mostrarFiltros }) {
@@ -177,15 +173,15 @@ fun InicioScreen(
             item {
                 TituloLista(
                     texto = "Tus compromisos (${compromisos.size})",
-                    subtitulo = "Toca uno para ver el detalle o pagarlo."
+                    subtitulo = "Ordenados por fecha de vencimiento"
                 )
             }
             if (compromisos.isEmpty()) {
                 item {
                     if (filtros.cantidadActivos == 0) {
-                        TarjetaMensaje(texto = "¡Estás al día! No tienes compromisos por pagar.", exito = true)
+                        TarjetaMensaje(texto = "Estás al día. No tienes compromisos por pagar.", exito = true)
                     } else {
-                        MensajeVacio("No hay compromisos con estos filtros.")
+                        MensajeVacio("Ningún compromiso coincide con los filtros.")
                     }
                 }
             }
@@ -206,7 +202,7 @@ fun InicioScreen(
             }
             item {
                 TextButton(onClick = onVerAvance, modifier = Modifier.fillMaxWidth()) {
-                    Text("Ver el avance de tus cuotas y tu cumplimiento")
+                    Text("Ver avance de cuotas y cumplimiento")
                 }
             }
         }
@@ -239,12 +235,18 @@ private fun ResumenDelMes(datos: BaseDatos, resumen: ResumenSituacion) {
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = listOfNotNull(
-                    proximo?.let { "Próximo: ${formatoFecha(it.fechaVencimiento)} · ${datos.empresaPorId(it.idEmpresa)?.nombreFantasia ?: ""}" },
-                    if (resumen.cantidadVencidos > 0) "${resumen.cantidadVencidos} vencido(s)" else null
-                ).joinToString("  ·  ").ifEmpty { "Sin vencimientos próximos" },
+                text = proximo?.let {
+                    "Próximo vencimiento: ${formatoFecha(it.fechaVencimiento)} · ${datos.empresaPorId(it.idEmpresa)?.nombreFantasia ?: ""}"
+                } ?: "Sin vencimientos próximos",
                 style = MaterialTheme.typography.bodyMedium
             )
+            if (resumen.cantidadVencidos > 0) {
+                Text(
+                    text = if (resumen.cantidadVencidos == 1) "1 compromiso vencido" else "${resumen.cantidadVencidos} compromisos vencidos",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }

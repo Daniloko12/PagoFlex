@@ -2,7 +2,6 @@ package com.example.pagoflex.ui.screens
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,7 +46,6 @@ import com.example.pagoflex.model.pagoATiempo
 import com.example.pagoflex.model.primerNombre
 import com.example.pagoflex.model.tarjetaPorId
 import com.example.pagoflex.model.textoTarjeta
-import com.example.pagoflex.ui.components.AvatarIniciales
 import com.example.pagoflex.ui.components.TarjetaSeccion
 import com.example.pagoflex.ui.styles.EstilosTarjeta
 import com.example.pagoflex.ui.theme.Dimens
@@ -65,7 +63,7 @@ fun fotoDe(avatar: ByteArray?): ImageBitmap? = remember(avatar) {
 @Composable
 fun TarjetaBoleta(foto: ByteArray?) {
     val imagen = fotoDe(foto) ?: return
-    TarjetaSeccion(titulo = "Boleta escaneada", subtitulo = "Foto que se adjuntó al agregar este pago") {
+    TarjetaSeccion(titulo = "Boleta escaneada", subtitulo = "Foto adjunta al registrar el compromiso") {
         Image(
             bitmap = imagen,
             contentDescription = "Foto de la boleta",
@@ -133,7 +131,7 @@ fun textoDias(dias: Int): String = if (dias == 1) "1 día" else "$dias días"
 
 fun textoVencimiento(compromiso: Compromiso, hoy: LocalDate): String = when {
     compromiso.estado == EstadoCompromiso.VENCIDO ->
-        "Venció el ${formatoFecha(compromiso.fechaVencimiento)} (hace ${textoDias(diasAtraso(compromiso, hoy))})"
+        "Venció el ${formatoFecha(compromiso.fechaVencimiento)} · ${textoDias(diasAtraso(compromiso, hoy))} de atraso"
     compromiso.fechaVencimiento == hoy -> "Vence hoy"
     compromiso.fechaVencimiento.isBefore(hoy) -> "Vencía el ${formatoFecha(compromiso.fechaVencimiento)}"
     else -> "Vence el ${formatoFecha(compromiso.fechaVencimiento)}"
@@ -183,6 +181,8 @@ fun anticipacionDe(usuario: Usuario): DiasAnticipacion =
 fun detalleSesion(usuario: Usuario): String = when (usuario.rol) {
     Rol.USUARIO_FINAL -> usuario.fechaIncorporacion?.let { "Cliente PagoFlex desde ${it.year}" } ?: "Cliente PagoFlex"
     Rol.ADMINISTRADOR -> "Administrador PagoFlex"
+    Rol.EMPRESA -> "Cuenta de empresa en PagoFlex"
+    Rol.SOPORTE -> "Equipo de soporte PagoFlex"
 }
 
 @Composable
@@ -240,7 +240,7 @@ fun AvisoSinConexion(
                 label = "ultimaActualizacion"
             ) { hora ->
                 Text(
-                    text = "Sin conexión. Te mostramos tu última situación conocida, del $hora. Se actualizará sola al volver la conexión.",
+                    text = "Sin conexión. Información guardada el $hora; se actualizará al volver la conexión.",
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -248,38 +248,3 @@ fun AvisoSinConexion(
     }
 }
 
-@Composable
-fun SugerenciasCorreo(sugerencias: List<Usuario>, onElegir: (String) -> Unit) {
-    if (sugerencias.isEmpty()) return
-    Surface(
-        shape = RoundedCornerShape(Dimens.radioTarjeta),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column {
-            sugerencias.forEach { usuario ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onElegir(usuario.correo) }
-                        .padding(horizontal = Dimens.espacioMedio, vertical = Dimens.espacioChico),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AvatarIniciales(iniciales = inicialesDe(usuario), color = colorAvatarDe(usuario.idUsuario))
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(start = Dimens.espacioMedio)
-                    ) {
-                        Text(text = usuario.correo, style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            text = nombreCorto(usuario),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            }
-        }
-    }
-}

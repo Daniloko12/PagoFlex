@@ -73,7 +73,7 @@ fun CobranzaScreen(
             item {
                 TarjetaSeccion(
                     titulo = empresa?.nombreFantasia ?: "",
-                    subtitulo = "Resumen de ${etiquetaMes(resumen.mes).lowercase()}. Elige otra empresa u otro mes para comparar."
+                    subtitulo = "Resumen de ${etiquetaMes(resumen.mes).lowercase()}"
                 ) {
                     ListaDesplegable(
                         etiqueta = "Empresa",
@@ -128,7 +128,7 @@ fun CobranzaScreen(
                 TituloLista(texto = "Personas con compromisos vencidos", subtitulo = "Más días de atraso primero")
             }
             if (vencidos.isEmpty()) {
-                item { MensajeVacio("No hay compromisos vencidos cargados. ¡Bien!") }
+                item { MensajeVacio("No hay compromisos vencidos.") }
             }
             items(vencidos, key = { it.idCompromiso }) { compromiso ->
                 val persona = datos.usuarioPorId(compromiso.idUsuarioFinal)

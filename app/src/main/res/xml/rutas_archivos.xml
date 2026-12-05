@@ -3,4 +3,7 @@
     <cache-path
         name="boletas"
         path="boletas/" />
+    <cache-path
+        name="tarjetas"
+        path="tarjetas/" />
 </paths>

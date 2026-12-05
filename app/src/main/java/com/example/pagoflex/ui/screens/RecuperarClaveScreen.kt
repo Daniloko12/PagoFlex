@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -37,11 +39,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.pagoflex.R
@@ -53,8 +58,6 @@ import com.example.pagoflex.model.LARGO_CODIGO_RECUPERACION
 import com.example.pagoflex.model.MINUTOS_VIGENCIA_CODIGO
 import com.example.pagoflex.model.PasoRecuperacion
 import com.example.pagoflex.model.RecuperarClaveUiState
-import com.example.pagoflex.model.Usuario
-import com.example.pagoflex.model.cuentasQueEmpiezanCon
 import com.example.pagoflex.notificaciones.Notificaciones
 import com.example.pagoflex.permisos.Permisos
 import com.example.pagoflex.ui.components.BarraSuperior
@@ -85,11 +88,12 @@ fun RecuperarClaveScreen(
     val uiState by viewModel.recuperacion.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var codigoSinNotificar by remember { mutableStateOf<String?>(null) }
+    var codigoRecibido by remember { mutableStateOf<String?>(null) }
     var codigoPendiente by remember { mutableStateOf<String?>(null) }
 
     fun entregarCodigo(codigo: String) {
-        if (!Notificaciones.mostrarCodigo(context, codigo)) codigoSinNotificar = codigo
+        Notificaciones.mostrarCodigo(context, codigo)
+        codigoRecibido = codigo
     }
 
     val pedirPermiso = rememberLauncherForActivityResult(
@@ -118,7 +122,6 @@ fun RecuperarClaveScreen(
 
     RecuperarClaveContent(
         uiState = uiState,
-        sugerencias = datos.cuentasQueEmpiezanCon(uiState.correo),
         onCorreoCambia = viewModel::onCorreoRecuperacionCambia,
         onCodigoCambia = viewModel::onCodigoCambia,
         onClaveNuevaCambia = viewModel::onClaveRecuperacionCambia,
@@ -145,24 +148,50 @@ fun RecuperarClaveScreen(
         snackbarHostState = snackbarHostState
     )
 
-    codigoSinNotificar?.let { codigo ->
-        CodigoSinNotificacion(codigo = codigo, onCerrar = { codigoSinNotificar = null })
+    codigoRecibido?.let { codigo ->
+        CodigoRecibido(
+            codigo = codigo,
+            onUsar = {
+                viewModel.onCodigoCambia(codigo)
+                codigoRecibido = null
+            },
+            onCerrar = { codigoRecibido = null }
+        )
     }
 }
 
 @Composable
-private fun CodigoSinNotificacion(codigo: String, onCerrar: () -> Unit) {
+private fun CodigoRecibido(codigo: String, onUsar: () -> Unit, onCerrar: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCerrar,
-        title = { Text("Correo de PagoFlex") },
+        icon = { Icon(painterResource(R.drawable.ic_correo), contentDescription = null) },
+        title = { Text("Te enviamos tu código") },
         text = {
-            Text(
-                "Las notificaciones están desactivadas, así que te mostramos el mensaje aquí. " +
-                    "Tu código de verificación es $codigo. Vence en $MINUTOS_VIGENCIA_CODIGO minutos. " +
-                    "No lo compartas con nadie: PagoFlex nunca te lo pedirá por teléfono."
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(Dimens.espacioMedio)) {
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    shape = RoundedCornerShape(Dimens.radioTarjeta),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = codigo,
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 8.sp,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(vertical = Dimens.espacioMedio)
+                    )
+                }
+                Text(
+                    "Vence en $MINUTOS_VIGENCIA_CODIGO minutos. También quedó en tus notificaciones. " +
+                        "No lo compartas con nadie: PagoFlex nunca te lo pedirá por teléfono.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         },
-        confirmButton = { TextButton(onClick = onCerrar) { Text("Entendido") } }
+        confirmButton = { TextButton(onClick = onUsar) { Text("Usar este código") } },
+        dismissButton = { TextButton(onClick = onCerrar) { Text("Cerrar") } }
     )
 }
 
@@ -170,7 +199,6 @@ private fun CodigoSinNotificacion(codigo: String, onCerrar: () -> Unit) {
 fun RecuperarClaveContent(
     uiState: RecuperarClaveUiState,
     onCorreoCambia: (String) -> Unit,
-    sugerencias: List<Usuario> = emptyList(),
     onCodigoCambia: (String) -> Unit,
     onClaveNuevaCambia: (String) -> Unit,
     onConfirmacionCambia: (String) -> Unit,
@@ -205,8 +233,7 @@ fun RecuperarClaveContent(
             verticalArrangement = Arrangement.spacedBy(Dimens.espacioMedio)
         ) {
             TarjetaMensaje(
-                texto = "Para proteger tu cuenta te enviamos un código de $LARGO_CODIGO_RECUPERACION números. " +
-                    "Solo quien recibe ese código puede crear una contraseña nueva.",
+                texto = "Te enviaremos un código de $LARGO_CODIGO_RECUPERACION números para crear una contraseña nueva.",
                 icono = R.drawable.ic_escudo
             )
 
@@ -222,7 +249,7 @@ fun RecuperarClaveContent(
                 label = "pasoRecuperacion"
             ) { paso ->
                 when (paso) {
-                    PasoRecuperacion.DATOS -> PasoDatos(uiState, sugerencias, onCorreoCambia, onSolicitarCodigo)
+                    PasoRecuperacion.DATOS -> PasoDatos(uiState, onCorreoCambia, onSolicitarCodigo)
                     PasoRecuperacion.CODIGO -> PasoCodigo(uiState, onCodigoCambia, onVerificarCodigo, onReenviarCodigo, onCambiarDatos)
                     PasoRecuperacion.CLAVE -> PasoClave(uiState, onClaveNuevaCambia, onConfirmacionCambia, onGuardar, onCambiarDatos)
                 }
@@ -237,7 +264,7 @@ fun RecuperarClaveContent(
             )
 
             TextButton(onClick = onPedirAyuda, modifier = Modifier.fillMaxWidth()) {
-                Text("¿Sigues sin poder entrar? Escríbenos a soporte")
+                Text("¿Problemas para ingresar? Contacta a soporte")
             }
         }
     }
@@ -276,7 +303,6 @@ private fun IndicadorPasos(pasoActual: PasoRecuperacion) {
 @Composable
 private fun PasoDatos(
     uiState: RecuperarClaveUiState,
-    sugerencias: List<Usuario>,
     onCorreoCambia: (String) -> Unit,
     onSolicitarCodigo: () -> Unit
 ) {
@@ -290,7 +316,6 @@ private fun PasoDatos(
             ayuda = stringResource(R.string.ayuda_correo),
             tipoTeclado = KeyboardType.Email
         )
-        SugerenciasCorreo(sugerencias = sugerencias, onElegir = onCorreoCambia)
         BotonPrincipal(
             texto = "Enviar código",
             onClick = onSolicitarCodigo,
@@ -310,9 +335,7 @@ private fun PasoCodigo(
 ) {
     TarjetaSeccion(
         titulo = "2. ${PasoRecuperacion.CODIGO.titulo}",
-        subtitulo = "Si los datos corresponden a una cuenta activa, te enviamos el código en una notificación, " +
-            "como el correo que llegaría a ${uiState.correo}. Vence en $MINUTOS_VIGENCIA_CODIGO minutos " +
-            "y tienes $INTENTOS_MAXIMOS_CODIGO intentos."
+        subtitulo = "Enviado a ${uiState.correo} como notificación. Vence en $MINUTOS_VIGENCIA_CODIGO minutos; tienes $INTENTOS_MAXIMOS_CODIGO intentos."
     ) {
         CampoTexto(
             valor = uiState.codigo,
@@ -345,7 +368,7 @@ private fun PasoClave(
     onCambiarDatos: () -> Unit
 ) {
     TarjetaSeccion(titulo = "3. ${PasoRecuperacion.CLAVE.titulo}", subtitulo = "Debe cumplir los 5 requisitos de seguridad") {
-        TarjetaMensaje(texto = "Código verificado. Ya puedes crear tu contraseña.", exito = true)
+        TarjetaMensaje(texto = "Código verificado.", exito = true)
         CampoContrasena(
             valor = uiState.claveNueva,
             onValorCambia = onClaveNuevaCambia,

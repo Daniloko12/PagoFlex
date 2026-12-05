@@ -25,12 +25,11 @@ fun normalizarServidor(texto: String): String {
 fun errorDireccionServidor(texto: String): String? {
     val direccion = normalizarServidor(texto)
     if (direccion.isEmpty()) return "Escribe la IP del PC con los microservicios o la URL de VS Code"
-    val host = runCatching { URI(direccion).host }.getOrNull()
-        ?: return "Escribe una IP como 192.168.1.20 o una URL como https://…devtunnels.ms"
-    if (host.all { it.isDigit() || it == '.' }) {
+    val host = direccion.substringAfter("://").substringBefore("/").substringBefore(":")
+    if (host.isNotEmpty() && host.all { it.isDigit() || it == '.' }) {
         val partes = host.split(".")
         if (partes.size != 4 || partes.any { it.isEmpty() }) return "Una IP tiene 4 números separados por puntos, por ejemplo 192.168.1.20"
-        if (partes.any { it.toInt() > 255 }) return "Revisa la IP: cada número va de 0 a 255"
+        if (partes.any { it.length > 3 || it.toInt() > 255 }) return "Revisa la IP: cada número va de 0 a 255"
         return null
     }
     return if (patronNombre.matches(host)) null else "Escribe una IP como 192.168.1.20 o una URL como https://…devtunnels.ms"

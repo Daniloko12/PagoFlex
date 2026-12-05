@@ -114,7 +114,7 @@ fun RecomendarContent(
         ) {
             TarjetaSeccion(
                 titulo = "La organización",
-                subtitulo = "¿Le pagas a un jardín, club o comunidad por transferencia? Cuéntanos cuál."
+                subtitulo = "Organización a la que pagas por transferencia"
             ) {
                 CampoTexto(
                     valor = uiState.nombreOrganizacion,
@@ -153,7 +153,7 @@ fun RecomendarContent(
 
             TarjetaSeccion(
                 titulo = "Persona de contacto (opcional)",
-                subtitulo = "Solo si esa persona aceptó que PagoFlex la contacte."
+                subtitulo = "Solo con autorización de esa persona"
             ) {
                 CampoTexto(
                     valor = uiState.nombreContacto,

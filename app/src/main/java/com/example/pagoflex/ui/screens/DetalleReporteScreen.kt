@@ -33,9 +33,12 @@ import com.example.pagoflex.model.Reporte
 import com.example.pagoflex.model.Usuario
 import com.example.pagoflex.model.compromisoPorId
 import com.example.pagoflex.model.empresaPorId
+import com.example.pagoflex.model.esEnCuotas
+import com.example.pagoflex.model.etiquetaMonto
 import com.example.pagoflex.model.formatoFecha
 import com.example.pagoflex.model.formatoFechaHora
 import com.example.pagoflex.model.formatoPesos
+import com.example.pagoflex.model.montoTotalCompromiso
 import com.example.pagoflex.model.nombreCompleto
 import com.example.pagoflex.model.ocultarRut
 import com.example.pagoflex.model.reporteAtrasado
@@ -121,7 +124,10 @@ fun DetalleReporteScreen(
                 }
                 if (compromiso != null) {
                     FilaDato("Cobro", conceptoConCuota(compromiso))
-                    FilaDato("Monto", formatoPesos(compromiso.monto))
+                    FilaDato(etiquetaMonto(compromiso), formatoPesos(compromiso.monto))
+                    if (esEnCuotas(compromiso.totalCuotas)) {
+                        FilaDato("Total del compromiso", "${formatoPesos(montoTotalCompromiso(compromiso))} en ${compromiso.totalCuotas} cuotas")
+                    }
                     FilaDato("Vencimiento", formatoFecha(compromiso.fechaVencimiento))
                     FilaDato("Estado del cobro", compromiso.estado.etiqueta)
                 }

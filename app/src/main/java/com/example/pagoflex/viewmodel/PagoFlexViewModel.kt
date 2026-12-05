@@ -12,7 +12,9 @@ import com.example.pagoflex.data.ConvertidorImagen
 import com.example.pagoflex.data.EstadoCarga
 import com.example.pagoflex.data.PagoFlexRepositorio
 import com.example.pagoflex.model.Accion
+import com.example.pagoflex.model.AjustesApp
 import com.example.pagoflex.model.Anulacion
+import com.example.pagoflex.model.Apariencia
 import com.example.pagoflex.model.BaseDatos
 import com.example.pagoflex.model.CLAVE_DE_PRUEBA
 import com.example.pagoflex.model.CambioClave
@@ -44,12 +46,15 @@ import com.example.pagoflex.model.ResultadoPago
 import com.example.pagoflex.model.Rol
 import com.example.pagoflex.model.SolicitudPago
 import com.example.pagoflex.model.SolicitudReporte
+import com.example.pagoflex.model.TamanoLetra
 import com.example.pagoflex.model.Tarjeta
 import com.example.pagoflex.model.TarjetaNueva
+import com.example.pagoflex.model.TemaColor
 import com.example.pagoflex.model.TipoMovimiento
 import com.example.pagoflex.model.Usuario
 import com.example.pagoflex.model.UsuarioReconocimiento
 import com.example.pagoflex.model.actualizarVencimientos
+import com.example.pagoflex.model.aparienciaPara
 import com.example.pagoflex.model.cambiosDeUsuario
 import com.example.pagoflex.model.claveValida
 import com.example.pagoflex.model.compromisoPorId
@@ -61,6 +66,7 @@ import com.example.pagoflex.model.mensajeCodigo
 import com.example.pagoflex.model.motivoParaNoAnular
 import com.example.pagoflex.model.motivoParaNoCambiarEstado
 import com.example.pagoflex.model.motivoParaNoEditar
+import com.example.pagoflex.model.motivoParaNoGestionarEmpresa
 import com.example.pagoflex.model.motivoParaNoPagar
 import com.example.pagoflex.model.motivoParaNoReportar
 import com.example.pagoflex.model.motivoParaNoResolver
@@ -86,6 +92,8 @@ import com.example.pagoflex.model.tarjetaPorId
 import com.example.pagoflex.model.tarjetasGuardadas
 import com.example.pagoflex.model.totalAPagar
 import com.example.pagoflex.model.usuarioPorId
+import java.time.LocalDateTime
+import java.time.LocalTime
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -94,8 +102,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
-import java.time.LocalTime
 
 class PagoFlexViewModel(
     private val repositorio: PagoFlexRepositorio,
@@ -140,7 +146,7 @@ class PagoFlexViewModel(
         combine(repositorio.ultimaActualizacion, sincronizacionAutomatica) { fecha, _ -> fecha }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), repositorio.ultimaActualizacion.value)
 
-    val modoOscuro: StateFlow<Boolean> = repositorio.modoOscuro
+    val ajustes: StateFlow<AjustesApp> = repositorio.ajustes
 
     val busqueda: StateFlow<String> = repositorio.busqueda
 
@@ -194,9 +200,7 @@ class PagoFlexViewModel(
             diasAnticipacion = 3
         )
         val registro = movimientoCuenta(TipoMovimiento.CUENTA_CREADA, usuario.idUsuario, usuario.idUsuario, fecha, "Creaste tu cuenta desde la app")
-        repositorio.registrarUsuario(usuario, nueva.clave, registro)?.let { return it }
-        repositorio.iniciarSesion(this.datos.value.usuarioPorId(usuario.idUsuario) ?: usuario)
-        return null
+        return repositorio.registrarUsuario(usuario, nueva.clave, registro)
     }
 
     private fun cuentaActivaPara(datosRecuperacion: DatosRecuperacion): Usuario? =
@@ -263,7 +267,23 @@ class PagoFlexViewModel(
     }
 
     fun cambiarModoOscuro(oscuro: Boolean) {
-        repositorio.cambiarModoOscuro(oscuro)
+        cambiarApariencia(aparienciaPara(oscuro))
+    }
+
+    fun cambiarTema(tema: TemaColor) {
+        repositorio.guardarAjustes(ajustes.value.copy(tema = tema))
+    }
+
+    fun cambiarApariencia(apariencia: Apariencia) {
+        repositorio.guardarAjustes(ajustes.value.copy(apariencia = apariencia))
+    }
+
+    fun cambiarTamanoLetra(tamano: TamanoLetra) {
+        repositorio.guardarAjustes(ajustes.value.copy(tamanoLetra = tamano))
+    }
+
+    fun restablecerAjustes() {
+        repositorio.guardarAjustes(AjustesApp())
     }
 
     fun cerrarSesion() {
@@ -541,42 +561,15 @@ class PagoFlexViewModel(
         return repositorio.anularCompromiso(anulacion, anulado, movimientoAnulacion(anulacion, anulado))
     }
 
-    suspend fun registrarMiCompromiso(nuevo: NuevoCompromiso, fotoBoleta: ByteArray? = null): Result<Compromiso> {
-        val usuario = conPermiso(Accion.AGREGAR_MIS_COMPROMISOS)
-            ?: return fallo(sinPermiso(Accion.AGREGAR_MIS_COMPROMISOS) ?: "Inicia sesión")
-        if (nuevo.idPersona != usuario.idUsuario || nuevo.personaNueva != null) return fallo("Solo puedes agregar pagos a tu nombre")
-        val datos = datos.value
-        val fecha = ahora()
-        val nuevoId = datos.compromisos.maxOf { it.idCompromiso } + 1
-        val compromiso = Compromiso(
-            idCompromiso = nuevoId,
-            folio = "CP-%d-%04d".format(datos.fechaHoy.year, nuevoId),
-            idUsuarioFinal = usuario.idUsuario,
-            idEmpresa = nuevo.idEmpresa,
-            concepto = nuevo.concepto,
-            numeroCuota = nuevo.numeroCuota,
-            totalCuotas = nuevo.totalCuotas,
-            monto = nuevo.monto,
-            fechaVencimiento = nuevo.fechaVencimiento,
-            estado = EstadoCompromiso.PENDIENTE,
-            recargoAplicado = 0,
-            fechaCambioEstado = fecha,
-            idAdminRegistro = null,
-            fechaRegistro = fecha
-        )
-        val registro = movimientoRegistro(compromiso, usuario.idUsuario, fecha)
-        repositorio.registrarCompromiso(compromiso, null, null, registro, fotoBoleta)?.let { return fallo(it) }
-        return Result.success(compromiso)
-    }
-
     suspend fun boletaDe(idCompromiso: Int): ByteArray? {
         val compromiso = datos.value.compromisoPorId(idCompromiso) ?: return null
         if (!puedeVerCompromiso(usuarioActual.value, compromiso)) return null
         return repositorio.boletaDe(idCompromiso)
     }
 
-    suspend fun registrarCompromiso(nuevo: NuevoCompromiso): Result<Compromiso> {
+    suspend fun registrarCompromiso(nuevo: NuevoCompromiso, fotoBoleta: ByteArray? = null): Result<Compromiso> {
         val admin = conPermiso(Accion.CREAR_COMPROMISO) ?: return fallo(sinPermiso(Accion.CREAR_COMPROMISO) ?: "Inicia sesión")
+        motivoParaNoGestionarEmpresa(admin, nuevo.idEmpresa)?.let { return fallo(it) }
         val datos = datos.value
         val fecha = ahora()
 
@@ -615,10 +608,13 @@ class PagoFlexViewModel(
             fechaRegistro = fecha
         )
         val registroPersona = personaNueva?.let {
-            movimientoCuenta(TipoMovimiento.CUENTA_CREADA, it.idUsuario, admin.idUsuario, fecha, "Un administrador creó la cuenta al registrar un compromiso")
+            movimientoCuenta(
+                TipoMovimiento.CUENTA_CREADA, it.idUsuario, admin.idUsuario, fecha,
+                "${admin.rol.etiqueta} creó la cuenta al registrar un compromiso"
+            )
         }
         val registro = movimientoRegistro(compromiso, admin.idUsuario, fecha)
-        repositorio.registrarCompromiso(compromiso, personaNueva, registroPersona, registro)?.let { return fallo(it) }
+        repositorio.registrarCompromiso(compromiso, personaNueva, registroPersona, registro, fotoBoleta)?.let { return fallo(it) }
         return Result.success(compromiso)
     }
 
@@ -627,6 +623,7 @@ class PagoFlexViewModel(
         val datos = datos.value
         datos.motivoParaNoEditar(idCompromiso)?.let { return it }
         val actual = datos.compromisoPorId(idCompromiso) ?: return "No encontramos el compromiso"
+        motivoParaNoGestionarEmpresa(admin, actual.idEmpresa)?.let { return it }
         val vencido = datos.fechaHoy.isAfter(cambios.fechaVencimiento)
         val estado = if (vencido) EstadoCompromiso.VENCIDO else EstadoCompromiso.PENDIENTE
         val recargo = when {

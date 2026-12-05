@@ -1,9 +1,33 @@
 package com.example.pagoflex.data.remoto
 
 import com.example.pagoflex.model.BaseDatos
+import com.example.pagoflex.model.Usuario
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import java.time.LocalDate
+import java.util.concurrent.ConcurrentHashMap
+
+private val archivosDescargados = ConcurrentHashMap<String, ByteArray>()
+
+suspend fun descargarArchivo(url: String?): ByteArray? {
+    if (url.isNullOrBlank()) return null
+    archivosDescargados[url]?.let { return it }
+    return try {
+        ServidorPagoFlex.archivos.descargar(url).bytes().also { archivosDescargados[url] = it }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+}
+
+suspend fun conFotos(usuarios: List<Usuario>): List<Usuario> = coroutineScope {
+    usuarios.map { usuario ->
+        async { usuario.avatarUrl?.let { url -> usuario.copy(avatar = descargarArchivo(url)) } ?: usuario }
+    }.awaitAll()
+}
 
 suspend fun cargarDatosDelServidor(fechaHoy: LocalDate): BaseDatos = coroutineScope {
     val usuariosApi = ServidorPagoFlex.usuarios
@@ -27,7 +51,7 @@ suspend fun cargarDatosDelServidor(fechaHoy: LocalDate): BaseDatos = coroutineSc
     val movimientos = async { ServidorPagoFlex.movimientos.movimientos() }
 
     BaseDatos(
-        usuarios = usuarios.await(),
+        usuarios = conFotos(usuarios.await()),
         empresas = empresas.await(),
         compromisos = compromisos.await(),
         pagos = pagos.await(),

@@ -111,7 +111,7 @@ class CompromisoViewModel : ViewModel() {
             rut.isBlank() -> "El RUT de la persona es obligatorio"
             !validarRut(rut) -> "El RUT no es válido: revisa el dígito verificador"
             personaExistente != null && personaExistente.rol != Rol.USUARIO_FINAL ->
-                "Ese RUT pertenece a un administrador de PagoFlex"
+                "Ese RUT pertenece a una cuenta interna de PagoFlex, no a un cliente"
             else -> null
         }
         val necesitaDatos = errorRut == null && personaExistente == null
@@ -445,7 +445,7 @@ class CompromisoViewModel : ViewModel() {
         val delMes = propias.count { YearMonth.from(it.fecha) == YearMonth.from(hoy) }
         val errorRecomendacion = when {
             existente != null -> "Ya recomendaste a ${existente.nombreOrganizacion}. Su estado es: ${existente.estado.etiqueta}."
-            delMes >= 5 -> "Puedes registrar hasta 5 recomendaciones por mes. ¡Gracias por tu entusiasmo!"
+            delMes >= 5 -> "Puedes registrar hasta 5 recomendaciones por mes."
             else -> null
         }
 

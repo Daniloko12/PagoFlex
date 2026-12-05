@@ -6,6 +6,7 @@ import com.example.pagoflex.data.remoto.ActualizacionReporte
 import com.example.pagoflex.data.remoto.ActualizacionUsuario
 import com.example.pagoflex.data.remoto.CambioEstadoRecomendacion
 import com.example.pagoflex.data.remoto.CompromisosApi
+import com.example.pagoflex.data.remoto.ConexionServidor
 import com.example.pagoflex.data.remoto.ErrorServidor
 import com.example.pagoflex.data.remoto.Ingreso
 import com.example.pagoflex.data.remoto.MovimientosApi
@@ -25,7 +26,9 @@ import com.example.pagoflex.data.remoto.SolicitudCodigo
 import com.example.pagoflex.data.remoto.UsuariosApi
 import com.example.pagoflex.data.remoto.VerificacionCodigo
 import com.example.pagoflex.data.remoto.cargarDatosDelServidor
+import com.example.pagoflex.data.remoto.descargarArchivo
 import com.example.pagoflex.data.remoto.mensajeDeError
+import com.example.pagoflex.model.AjustesApp
 import com.example.pagoflex.model.Anulacion
 import com.example.pagoflex.model.BaseDatos
 import com.example.pagoflex.model.CLAVE_DE_PRUEBA
@@ -37,31 +40,34 @@ import com.example.pagoflex.model.Movimiento
 import com.example.pagoflex.model.Pago
 import com.example.pagoflex.model.Recomendacion
 import com.example.pagoflex.model.Reporte
-import com.example.pagoflex.model.Rol
 import com.example.pagoflex.model.Tarjeta
 import com.example.pagoflex.model.Usuario
 import com.example.pagoflex.model.UsuarioReconocimiento
 import com.example.pagoflex.model.baseDatosVacia
 import com.example.pagoflex.model.compromisosQueCoinciden
+import com.example.pagoflex.model.puedeVerCompromiso
+import com.example.pagoflex.model.puedeVerCompromisosDeEmpresas
 import com.example.pagoflex.model.usuarioPorId
+import java.time.LocalDateTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.time.LocalDateTime
 
 enum class EstadoCarga { CARGANDO, LISTA, FALLIDA }
 
 class PagoFlexRepositorio(
     private val sesion: SesionPreferencias,
-    private val cargarDatos: suspend () -> BaseDatos = { cargarDatosDelServidor(DatosAnexo9.FECHA_HOY) }
+    private val cargarDatos: suspend () -> BaseDatos = { cargarDatosDelServidor(DatosAnexo9.FECHA_HOY) },
+    private val conexion: ConexionServidor = ServidorPagoFlex,
+    private val descargar: suspend (String?) -> ByteArray? = { descargarArchivo(it) }
 ) {
     constructor(context: Context) : this(SesionPreferencias(context))
 
-    private val usuariosApi: UsuariosApi get() = ServidorPagoFlex.usuarios
-    private val compromisosApi: CompromisosApi get() = ServidorPagoFlex.compromisos
-    private val pagosApi: PagosApi get() = ServidorPagoFlex.pagos
-    private val movimientosApi: MovimientosApi get() = ServidorPagoFlex.movimientos
+    private val usuariosApi: UsuariosApi get() = conexion.usuarios
+    private val compromisosApi: CompromisosApi get() = conexion.compromisos
+    private val pagosApi: PagosApi get() = conexion.pagos
+    private val movimientosApi: MovimientosApi get() = conexion.movimientos
 
     private val _servidor = MutableStateFlow(sesion.leerServidor())
     val servidor: StateFlow<String> = _servidor.asStateFlow()
@@ -78,14 +84,14 @@ class PagoFlexRepositorio(
     private val _servidorDisponible = MutableStateFlow(true)
     val servidorDisponible: StateFlow<Boolean> = _servidorDisponible.asStateFlow()
 
-    private val _sinConexion = MutableStateFlow(sesion.leerSinConexion())
+    private val _sinConexion = MutableStateFlow(false)
     val sinConexion: StateFlow<Boolean> = _sinConexion.asStateFlow()
 
     private val _ultimaActualizacion = MutableStateFlow(sesion.leerUltimaActualizacion() ?: DatosAnexo9.ULTIMA_ACTUALIZACION)
     val ultimaActualizacion: StateFlow<LocalDateTime> = _ultimaActualizacion.asStateFlow()
 
-    private val _modoOscuro = MutableStateFlow(sesion.leerModoOscuro())
-    val modoOscuro: StateFlow<Boolean> = _modoOscuro.asStateFlow()
+    private val _ajustes = MutableStateFlow(sesion.leerAjustes())
+    val ajustes: StateFlow<AjustesApp> = _ajustes.asStateFlow()
 
     private val _busqueda = MutableStateFlow("")
     val busqueda: StateFlow<String> = _busqueda.asStateFlow()
@@ -94,7 +100,7 @@ class PagoFlexRepositorio(
     val compromisosEncontrados: StateFlow<List<Compromiso>> = _compromisosEncontrados.asStateFlow()
 
     init {
-        ServidorPagoFlex.configurar(_servidor.value)
+        conexion.configurar(_servidor.value)
     }
 
     suspend fun refrescar(): Boolean = try {
@@ -121,7 +127,7 @@ class PagoFlexRepositorio(
     suspend fun cambiarServidor(direccion: String): Boolean {
         _servidor.value = direccion
         sesion.guardarServidor(direccion)
-        ServidorPagoFlex.configurar(direccion)
+        conexion.configurar(direccion)
         _cargaInicial.value = EstadoCarga.CARGANDO
         _datos.value = baseDatosVacia()
         return refrescar()
@@ -159,18 +165,19 @@ class PagoFlexRepositorio(
 
     fun buscarCompromisos(texto: String) {
         _busqueda.value = texto
-        val esAdmin = _usuarioActual.value?.rol == Rol.ADMINISTRADOR
-        _compromisosEncontrados.value = if (esAdmin) _datos.value.compromisosQueCoinciden(texto) else emptyList()
+        val usuario = _usuarioActual.value
+        _compromisosEncontrados.value = if (puedeVerCompromisosDeEmpresas(usuario))
+            _datos.value.compromisosQueCoinciden(texto).filter { puedeVerCompromiso(usuario, it) }
+        else emptyList()
     }
 
-    fun cambiarModoOscuro(oscuro: Boolean) {
-        _modoOscuro.value = oscuro
-        sesion.guardarModoOscuro(oscuro)
+    fun guardarAjustes(ajustes: AjustesApp) {
+        _ajustes.value = ajustes
+        sesion.guardarAjustes(ajustes)
     }
 
     fun cambiarConexion(sinConexion: Boolean) {
         _sinConexion.value = sinConexion
-        sesion.guardarSinConexion(sinConexion)
     }
 
     fun registrarActualizacion(fechaHora: LocalDateTime) {
@@ -271,7 +278,7 @@ class PagoFlexRepositorio(
     }
 
     suspend fun boletaDe(idCompromiso: Int): ByteArray? = try {
-        compromisosApi.boleta(idCompromiso).imagen
+        descargar(compromisosApi.boleta(idCompromiso).url)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

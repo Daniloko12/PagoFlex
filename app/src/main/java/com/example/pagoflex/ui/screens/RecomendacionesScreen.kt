@@ -47,7 +47,7 @@ fun RecomendacionesScreen(
             item {
                 TituloLista(
                     texto = "Organizaciones recomendadas",
-                    subtitulo = "Avanzan por etapas: recibida, contactada, en evaluación y se unió. Toca una para atenderla."
+                    subtitulo = "Etapas: recibida, contactada, en evaluación y se unió"
                 )
             }
             if (recomendaciones.isEmpty()) {

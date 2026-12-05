@@ -2,9 +2,11 @@ package com.example.pagoflex.model
 
 import java.security.MessageDigest
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.ResolverStyle
@@ -39,6 +41,26 @@ fun formatoPesosCorto(monto: Long): String = when {
 fun formatoFecha(fecha: LocalDate): String = fecha.format(formatoFechaCorta)
 
 fun formatoFechaHora(fechaHora: LocalDateTime): String = fechaHora.format(formatoFechaHoraCorta)
+
+fun fechaDesdeMilisUtc(milis: Long): LocalDate = Instant.ofEpochMilli(milis).atZone(ZoneOffset.UTC).toLocalDate()
+
+fun milisUtcDe(fecha: LocalDate): Long = fecha.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+fun esEnCuotas(totalCuotas: Int?): Boolean = totalCuotas != null && totalCuotas > 1
+
+fun etiquetaMonto(totalCuotas: Int?): String = if (esEnCuotas(totalCuotas)) "Monto de cada cuota" else "Monto total"
+
+fun etiquetaMonto(compromiso: Compromiso): String = etiquetaMonto(compromiso.totalCuotas)
+
+fun montoTotalCompromiso(compromiso: Compromiso): Long =
+    compromiso.monto.toLong() * (compromiso.totalCuotas?.takeIf { esEnCuotas(it) } ?: 1)
+
+fun detalleMonto(monto: Int?, totalCuotas: Int?): String? = when {
+    monto == null || monto <= 0 -> null
+    totalCuotas != null && esEnCuotas(totalCuotas) ->
+        "${formatoPesos(monto)} por cuota · ${formatoPesos(monto.toLong() * totalCuotas)} en total ($totalCuotas cuotas)"
+    else -> "${formatoPesos(monto)} en un solo pago"
+}
 
 fun parsearFecha(texto: String): LocalDate? = try {
     LocalDate.parse(texto.trim(), formatoEntrada)
@@ -219,10 +241,10 @@ fun categoriaCumplimiento(porcentaje: Double?): CategoriaCumplimiento = when {
 }
 
 fun mensajeCategoria(categoria: CategoriaCumplimiento): String = when (categoria) {
-    CategoriaCumplimiento.EJEMPLAR -> "¡Excelente! Casi siempre pagas a tiempo."
-    CategoriaCumplimiento.AL_DIA -> "Vas muy bien. Cada pago a tiempo suma."
-    CategoriaCumplimiento.EN_CAMINO -> "Vas avanzando. Tu próximo pago a tiempo te acerca a \"Al día\"."
-    CategoriaCumplimiento.INSUFICIENTE -> "Aún no tienes historial suficiente. Tu indicador aparecerá cuando tengas al menos 3 compromisos."
+    CategoriaCumplimiento.EJEMPLAR -> "Pagas a tiempo casi siempre."
+    CategoriaCumplimiento.AL_DIA -> "La mayoría de tus pagos llegan a tiempo."
+    CategoriaCumplimiento.EN_CAMINO -> "Cada pago a tiempo mejora tu indicador."
+    CategoriaCumplimiento.INSUFICIENTE -> "Tu indicador aparecerá cuando tengas al menos 3 compromisos."
 }
 
 fun tasaCobranza(pagados: Int, total: Int, anulados: Int): Double? {

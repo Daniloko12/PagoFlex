@@ -5,13 +5,13 @@
     <string name="marca_titular">Todos tus pagos, en un solo lugar</string>
     <string name="marca_bajada">Revisa lo que vence, paga en un minuto y guarda tus comprobantes.</string>
     <string name="titulo_ingreso">Iniciar sesión</string>
-    <string name="texto_ingreso">Ingresa con el correo y la contraseña de tu cuenta. La app reconoce si eres usuario o administrador.</string>
+    <string name="texto_ingreso">Ingresa con tu correo y contraseña.</string>
     <string name="campo_correo">Correo electrónico</string>
     <string name="ayuda_correo">Ej: nombre@gmail.com</string>
     <string name="campo_clave">Contraseña</string>
     <string name="ayuda_clave">Distingue mayúsculas de minúsculas</string>
     <string name="btn_ingresar">Ingresar</string>
-    <string name="btn_recuperar_clave">Recuperar contraseña</string>
+    <string name="btn_recuperar_clave">¿Olvidaste tu contraseña?</string>
     <string name="titulo_recuperar_clave">Recuperar contraseña</string>
     <string name="texto_sin_cuenta">¿No tienes cuenta?</string>
     <string name="btn_crear_cuenta">Crear cuenta</string>
@@ -32,6 +32,7 @@
     <string name="titulo_historial">Historial de pagos y movimientos</string>
     <string name="titulo_avance">Mi avance</string>
     <string name="titulo_avisos">Avisos</string>
+    <string name="titulo_ajustes">Ajustes</string>
     <string name="canal_vencimientos">Vencimientos</string>
     <string name="canal_vencimientos_descripcion">Recordatorios de tus compromisos por vencer</string>
     <string name="canal_seguridad">Seguridad de la cuenta</string>
@@ -43,7 +44,6 @@
     <string name="titulo_recomendar">Recomendar una organización</string>
     <string name="titulo_reportes">Reportes de problemas</string>
     <string name="titulo_movimientos">Historial de movimientos</string>
-    <string name="titulo_agregar_pago">Agregar cuenta por pagar</string>
     <string name="titulo_detalle_reporte">Atender reporte</string>
     <string name="titulo_recomendaciones">Recomendaciones</string>
     <string name="titulo_detalle_recomendacion">Recomendación</string>
@@ -75,7 +75,7 @@
     <string name="menu_cobranza">Cobranza</string>
     <string name="menu_perfil">Mi perfil</string>
     <string name="menu_panel">Panel</string>
-    <string name="menu_modo_oscuro">Modo oscuro</string>
+    <string name="menu_ajustes">Ajustes</string>
     <string name="menu_cerrar_sesion">Cerrar sesión</string>
 
     <string name="dialogo_titulo">¿Cerrar sesión?</string>

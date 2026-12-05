@@ -44,7 +44,7 @@ class RegistroCompromiso(val compromiso: Compromiso, val boleta: ByteArray?, val
 
 data class ActualizacionCompromisos(val compromisos: List<Compromiso>, val movimientos: List<Movimiento>)
 
-class BoletaGuardada(val idCompromiso: Int, val imagen: ByteArray, val fechaRegistro: LocalDateTime)
+class BoletaGuardada(val idCompromiso: Int, val url: String, val fechaRegistro: LocalDateTime)
 
 data class RegistroAnulacion(val anulacion: Anulacion, val compromiso: Compromiso, val movimientos: List<Movimiento>)
 

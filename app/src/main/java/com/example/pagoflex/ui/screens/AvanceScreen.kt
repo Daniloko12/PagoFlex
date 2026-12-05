@@ -99,13 +99,13 @@ fun AvanceScreen(
             item {
                 TituloLista(
                     texto = "Avance de tus cuotas",
-                    subtitulo = "La cuota que te toca pagar en cada empresa. Toca una para ver el detalle o pagarla."
+                    subtitulo = "Cuota actual en cada organización"
                 )
             }
             if (avances.isEmpty()) {
                 item { MensajeVacio("Todavía no tienes compromisos registrados.") }
             } else if (avances.all { it.alDia }) {
-                item { TarjetaMensaje(texto = "¡Estás al día! No tienes compromisos por pagar.", exito = true) }
+                item { TarjetaMensaje(texto = "Estás al día. No tienes compromisos por pagar.", exito = true) }
             }
             items(avances, key = { it.empresa.idEmpresa }) { avance ->
                 TarjetaAvanceEmpresa(
@@ -144,10 +144,10 @@ fun AvanceScreen(
             item {
                 TarjetaSeccion(
                     titulo = "Tus reconocimientos",
-                    subtitulo = "Se basan en tus pagos y recomendaciones, nunca en montos. Los que obtienes no se pierden."
+                    subtitulo = "Se obtienen con pagos a tiempo y recomendaciones, y no se pierden."
                 ) {
                     if (obtenidos.isEmpty()) {
-                        Text(text = "Aún no tienes reconocimientos. ¡El primero está muy cerca!", style = MaterialTheme.typography.bodyMedium)
+                        Text(text = "Aún no tienes reconocimientos.", style = MaterialTheme.typography.bodyMedium)
                     }
                     obtenidos.forEach { obtenido ->
                         FilaReconocimiento(
@@ -167,8 +167,7 @@ fun AvanceScreen(
             item {
                 TarjetaSeccion(
                     titulo = "Recomienda PagoFlex",
-                    subtitulo = "¿Le pagas a un jardín, club o comunidad por transferencia? Recomiéndalo con el botón " +
-                        "\"Recomendar\" y te contamos cómo avanza."
+                    subtitulo = "Sugiere organizaciones a las que pagas por transferencia y revisa aquí su avance."
                 ) {
                     if (recomendaciones.isEmpty()) {
                         Text(text = "Todavía no has recomendado ninguna organización.", style = MaterialTheme.typography.bodyMedium)
@@ -272,7 +271,7 @@ private fun TarjetaAvanceEmpresa(
                 }
             } else {
                 Text(
-                    text = if (numero != null && numero == total) "¡Pagaste todas tus cuotas con esta empresa!"
+                    text = if (numero != null && numero == total) "Pagaste todas las cuotas con esta organización."
                     else "No tienes pagos pendientes con esta empresa",
                     style = MaterialTheme.typography.bodySmall,
                     color = colores.exito

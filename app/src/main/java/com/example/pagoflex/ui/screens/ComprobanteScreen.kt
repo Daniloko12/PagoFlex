@@ -34,6 +34,7 @@ import com.example.pagoflex.model.BaseDatos
 import com.example.pagoflex.model.Pago
 import com.example.pagoflex.model.compromisoPorId
 import com.example.pagoflex.model.empresaPorId
+import com.example.pagoflex.model.etiquetaMonto
 import com.example.pagoflex.model.formatoFecha
 import com.example.pagoflex.model.formatoFechaHora
 import com.example.pagoflex.model.formatoPesos
@@ -45,8 +46,8 @@ import com.example.pagoflex.ui.components.EtiquetaInteres
 import com.example.pagoflex.ui.components.FilaDato
 import com.example.pagoflex.ui.components.TarjetaSeccion
 import com.example.pagoflex.ui.theme.Dimens
-import com.example.pagoflex.ui.theme.coloresExtra
 import com.example.pagoflex.ui.theme.PagoFlexTheme
+import com.example.pagoflex.ui.theme.coloresExtra
 
 @Composable
 fun ComprobanteScreen(
@@ -140,7 +141,7 @@ fun ComprobanteScreen(
                 }
                 FilaDato("Empresa", empresa?.razonSocial ?: "")
                 FilaDato("Vencimiento", formatoFecha(compromiso.fechaVencimiento))
-                FilaDato("Monto de la cuota", formatoPesos(compromiso.monto))
+                FilaDato(etiquetaMonto(compromiso), formatoPesos(compromiso.monto))
                 FilaDato("Recargo por atraso", formatoPesos(recargo))
                 FilaDato("Medio de pago", textoMedioPago(datos, pago))
                 FilaDato("Canal", pago.canal.etiqueta)
@@ -150,7 +151,7 @@ fun ComprobanteScreen(
                 FilaDato("Folio del compromiso", compromiso.folio)
             }
             Text(
-                text = "Este comprobante no cambia y siempre lo encontrarás en tu historial de pagos.",
+                text = "El comprobante queda guardado en tu historial de pagos.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

@@ -81,7 +81,13 @@ object DatosAnexo9 {
         Usuario(12, Rol.ADMINISTRADOR, "17.781.435-0", "Valentina Ignacia", "Paredes Silva", "vparedes@pagoflex.ejemplo",
             "+56 9 0000 0204", fechaCreacion = fh(2, 1, 2026)),
         Usuario(13, Rol.ADMINISTRADOR, "19.564.028-9", "Tomás Alejandro", "Vidal Rojas", "tvidal@pagoflex.ejemplo",
-            "+56 9 0000 0205", fechaCreacion = fh(2, 1, 2026))
+            "+56 9 0000 0205", fechaCreacion = fh(2, 1, 2026)),
+        Usuario(14, Rol.EMPRESA, "14.256.731-8", "Paula Andrea", "Morales Ibáñez", "pmorales@loshalcones.ejemplo",
+            "+56 9 0000 0301", fechaCreacion = fh(5, 1, 2026), idEmpresa = 6),
+        Usuario(15, Rol.EMPRESA, "13.874.592-9", "Jorge Luis", "Cárdenas Pino", "jcardenas@plazaoriente.ejemplo",
+            "+56 9 0000 0302", fechaCreacion = fh(5, 1, 2026), idEmpresa = 8),
+        Usuario(16, Rol.SOPORTE, "17.345.028-1", "Carolina Beatriz", "Núñez Ortega", "cnunez@pagoflex.ejemplo",
+            "+56 9 0000 0401", fechaCreacion = fh(5, 1, 2026))
     )
 
     val empresas = listOf(

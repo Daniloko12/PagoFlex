@@ -1,20 +1,23 @@
 package com.example.pagoflex.viewmodel
 
 import androidx.lifecycle.ViewModel
+import com.example.pagoflex.model.LecturaTarjeta
 import com.example.pagoflex.model.MedioPago
 import com.example.pagoflex.model.PagoUiState
 import com.example.pagoflex.model.SolicitudPago
 import com.example.pagoflex.model.Tarjeta
 import com.example.pagoflex.model.TarjetaNueva
 import com.example.pagoflex.model.TarjetaUiState
+import com.example.pagoflex.model.formatoVencimiento
 import com.example.pagoflex.model.largoCvv
+import com.example.pagoflex.model.mensajeLecturaTarjeta
 import com.example.pagoflex.model.tarjetaNuevaDe
 import com.example.pagoflex.model.validarTarjeta
+import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import java.time.LocalDate
 
 class PagoViewModel : ViewModel() {
     private val _pago = MutableStateFlow(PagoUiState())
@@ -120,6 +123,28 @@ class PagoViewModel : ViewModel() {
 
     fun onCvvTarjetaNuevaCambia(valor: String) {
         _tarjeta.update { it.copy(cvv = valor.filter { c -> c.isDigit() }.take(largoCvv(it.numero)), errorCvv = null) }
+    }
+
+    fun onLeyendoTarjeta() {
+        _tarjeta.update { it.copy(leyendoTarjeta = true, mensajeLectura = null) }
+    }
+
+    fun onTarjetaLeida(lectura: LecturaTarjeta?) {
+        _tarjeta.update { estado ->
+            val numero = lectura?.numero ?: estado.numero
+            estado.copy(
+                numero = numero,
+                vencimiento = lectura?.vencimiento?.let { formatoVencimiento(it).filter { c -> c.isDigit() } } ?: estado.vencimiento,
+                titular = lectura?.titular ?: estado.titular,
+                cvv = estado.cvv.take(largoCvv(numero)),
+                leyendoTarjeta = false,
+                lecturaConDatos = lectura?.tieneDatos == true,
+                mensajeLectura = mensajeLecturaTarjeta(lectura),
+                errorNumero = if (lectura?.numero != null) null else estado.errorNumero,
+                errorVencimiento = if (lectura?.vencimiento != null) null else estado.errorVencimiento,
+                errorTitular = if (lectura?.titular != null) null else estado.errorTitular
+            )
+        }
     }
 
     fun onTarjetaRepetida() {

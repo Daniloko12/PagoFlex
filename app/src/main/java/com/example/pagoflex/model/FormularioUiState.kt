@@ -265,6 +265,9 @@ data class TarjetaUiState(
     val titular: String = "",
     val vencimiento: String = "",
     val cvv: String = "",
+    val leyendoTarjeta: Boolean = false,
+    val mensajeLectura: String? = null,
+    val lecturaConDatos: Boolean = false,
 
     val errorNumero: String? = null,
     val errorTitular: String? = null,

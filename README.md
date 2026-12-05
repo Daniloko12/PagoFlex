@@ -9,7 +9,7 @@ Aplicación Android para revisar y pagar compromisos de pago (cuotas, arriendos,
 
 | Integrante | Usuario GitHub |
 |---|---|
-| José Veliz | velizntd |
+| Felipe Veliz | velizntd |
 | Danilo Poblete | Daniloko12 |
 
 ## Tecnologías

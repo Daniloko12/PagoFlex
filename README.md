@@ -128,3 +128,12 @@ La llave es solo para este proyecto académico y no se usa en ninguna tienda. Pa
 ```
 
 El APK queda en `app/build/outputs/apk/release/app-release.apk`. También se puede generar desde Android Studio con Build → Generate Signed App Bundle or APK → APK, eligiendo `firma/pagoflex.jks`.
+
+## Trabajo colaborativo
+
+| Integrante | Usuario GitHub | Commits en main |
+|---|---|---|
+| Felipe Veliz | velizntd | 47 |
+| Danilo Poblete | Daniloko12 | 52 |
+
+Cada funcionalidad se trabajó en una rama propia y entró a `develop` y `main` mediante pull requests. El detalle por persona está en [Contributors](https://github.com/Daniloko12/PagoFlex/graphs/contributors) y en el [historial de commits](https://github.com/Daniloko12/PagoFlex/commits/main). Para contarlos: `git log --no-merges --format=%ae main | sort | uniq -c`.
